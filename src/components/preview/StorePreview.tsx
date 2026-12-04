@@ -1,0 +1,646 @@
+"use client";
+
+/* "See Aurevia on your store": enter a Shopify URL, watch Aurevia read it, leave a name and email, then
+   play four conversations written from that store's own products and policies.
+   Backend: AureviaApp/store_preview (start, status, lead, result). The site is a static export, so one
+   page holds every state and the shareable link is /preview/?id=<id>. */
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import h from "@/components/home/hero.module.css";
+import HeroWatermark from "@/components/home/HeroWatermark";
+import { Bot, Cards, Tracking, User, WidgetWindow, type CardProduct } from "@/components/home/Widget";
+import s from "./preview.module.css";
+
+const API = (process.env.NEXT_PUBLIC_AUREVIA_API_URL || "https://api.aurevia.io").replace(/\/$/, "");
+const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
+const INSTALL_URL = "https://apps.shopify.com/aurevia";
+const GATE_AFTER_MS = 25_000;
+const POLL_MS = 2_000;
+
+type Teaser = {
+  domain?: string;
+  brand_name?: string;
+  brand_line?: string;
+  products_found?: number;
+  collections_found?: number;
+  policies?: string[];
+  screenshot?: string | null;
+  shot_status?: string | null;
+};
+type Status = {
+  id: string;
+  status: "running" | "ready" | "failed" | "unsupported";
+  stage?: string;
+  error?: string | null;
+  progress: { store?: boolean; policies?: boolean; conversations?: boolean };
+  teaser: Teaser;
+  lead: boolean;
+};
+type Product = { handle: string; title: string; price: string; compare_at_price: string | null; image: string | null; url: string; available: boolean };
+type Message = { from: "shopper" | "agent"; text: string; products: string[] };
+type Scenario = { key: "shop" | "returns" | "order" | "whatsapp"; messages: Message[] };
+type Result = {
+  status: "ready";
+  id: string;
+  domain: string;
+  screenshot: string | null;
+  brand: { name: string; line: string };
+  currency: string | null;
+  products: Product[];
+  scenarios: Scenario[];
+  example_order: { order_number: string; product_title: string; status: string; shipped: string; estimated_delivery: string } | null;
+  found: { products: number; collections: number; policies: string[]; platform: string };
+};
+type View = "form" | "building" | "gate" | "waiting" | "result" | "unsupported" | "thanks" | "failed";
+
+const SCENARIO_LABEL: Record<Scenario["key"], string> = {
+  shop: "Helps them choose",
+  returns: "Returns question",
+  order: "Where is my order",
+  whatsapp: "WhatsApp cart nudge",
+};
+const SCENARIO_CUE: Record<Scenario["key"], [string, string]> = {
+  shop: ["Recommends", "Picked from your own catalog"],
+  returns: ["Policy answer", "Quoted from your store's policies"],
+  order: ["Order help (example order)", "Once installed, this reads your real orders"],
+  whatsapp: ["WhatsApp nudge", "Sent to a shopper who opted in"],
+};
+const POLICY_NAME: Record<string, string> = { refund: "Returns", shipping: "Shipping" };
+
+async function api<T>(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data: T }> {
+  const res = await fetch(`${API}/api/store-preview/${path}`, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
+  });
+  const data = (await res.json().catch(() => ({}))) as T;
+  return { ok: res.ok, status: res.status, data };
+}
+
+function utm() {
+  const out: Record<string, string> = {};
+  new URLSearchParams(window.location.search).forEach((v, k) => {
+    if (k.startsWith("utm_")) out[k] = v;
+  });
+  return out;
+}
+
+function setIdInUrl(id: string | null) {
+  const url = new URL(window.location.href);
+  if (id) url.searchParams.set("id", id);
+  else url.searchParams.delete("id");
+  window.history.replaceState(null, "", url.toString());
+}
+
+function money(value: string, currency: string | null) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return value;
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: currency || "USD", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+  } catch {
+    return value;
+  }
+}
+
+const ERRORS: Record<string, string> = {
+  invalid_url: "That doesn't look like a store address. Try something like yourstore.com.",
+  unreachable: "We couldn't reach that address. Check it and try again.",
+  verification: "We couldn't verify the request. Refresh the page and try again.",
+  busy: "We're building a lot of previews right now. Try again in a little while.",
+  forbidden: "This page can't reach our servers from here.",
+};
+
+/* ---------- icons (stroke, 16px) ---------- */
+const Arrow = () => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
+);
+const ICONS: Record<string, JSX.Element> = {
+  brand: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 8.5V3h5.5L14 9.5 9.5 14z" /><circle cx="5" cy="6" r="1" /></svg>,
+  box: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 5l6-3 6 3v6l-6 3-6-3z" /><path d="M2 5l6 3 6-3M8 8v6" /></svg>,
+  doc: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 2h5l3 3v9H4z" /><path d="M6 8h4M6 11h4" /></svg>,
+  chat: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 3h12v8H6l-3 3v-3H2z" /></svg>,
+};
+
+/* ---------- Turnstile (only when a site key is configured) ---------- */
+declare global {
+  interface Window {
+    turnstile?: { render: (el: HTMLElement, opts: Record<string, unknown>) => string; reset: (id?: string) => void };
+  }
+}
+function useTurnstile() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [token, setToken] = useState("");
+  const widget = useRef<string | null>(null);
+  useEffect(() => {
+    if (!TURNSTILE_KEY || !ref.current) return;
+    const render = () => {
+      if (!ref.current || !window.turnstile || widget.current) return;
+      widget.current = window.turnstile.render(ref.current, {
+        sitekey: TURNSTILE_KEY,
+        appearance: "interaction-only",
+        callback: (t: string) => setToken(t),
+        "expired-callback": () => setToken(""),
+      });
+    };
+    if (window.turnstile) return render();
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = render;
+    document.head.appendChild(script);
+  }, []);
+  const reset = useCallback(() => {
+    setToken("");
+    if (window.turnstile && widget.current) window.turnstile.reset(widget.current);
+  }, []);
+  return { ref, token, ready: !TURNSTILE_KEY || !!token, reset };
+}
+
+/* ======================================================================================= */
+
+export default function StorePreview() {
+  const [view, setView] = useState<View>("form");
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [id, setId] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const startedAt = useRef(0);
+  const leadSent = useRef(false);
+  const turnstile = useTurnstile();
+
+  // Opening a shared link: show the result if the lead is in, otherwise pick the flow back up.
+  useEffect(() => {
+    const shared = new URLSearchParams(window.location.search).get("id");
+    if (!shared) return;
+    setId(shared);
+    startedAt.current = Date.now() - GATE_AFTER_MS;
+    void loadResult(shared, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const loadResult = useCallback(async (pid: string, fromLink = false) => {
+    const r = await api<Result & { error?: string }>(`result/?id=${encodeURIComponent(pid)}`);
+    if (r.ok && r.status === 200 && r.data.status === "ready") {
+      setResult(r.data);
+      setView("result");
+      return true;
+    }
+    if (r.status === 200 && (r.data as { status?: string }).status === "failed") {
+      setView("failed");
+      return true;
+    }
+    if (r.status === 404) {
+      if (fromLink) {
+        setIdInUrl(null);
+        setView("form");
+      }
+      return true;
+    }
+    if (fromLink) setView(r.status === 202 ? "waiting" : "building");
+    return false;
+  }, []);
+
+  // Poll status while the preview is being built (and after the lead, until it is ready).
+  useEffect(() => {
+    if (!id || !["building", "gate", "waiting"].includes(view)) return;
+    let stop = false;
+    const tick = async () => {
+      const r = await api<Status>(`status/?id=${encodeURIComponent(id)}`);
+      if (stop || !r.ok) return;
+      const st = r.data;
+      setStatus(st);
+      leadSent.current = leadSent.current || st.lead;
+      if (st.status === "unsupported") return setView("unsupported");
+      if (st.status === "failed") return setView(leadSent.current ? "failed" : "failed");
+      if (leadSent.current) {
+        if (st.status === "ready") void loadResult(id);
+        else setView("waiting");
+        return;
+      }
+      if (st.status === "ready" || Date.now() - startedAt.current > GATE_AFTER_MS) setView("gate");
+    };
+    void tick();
+    const timer = window.setInterval(tick, POLL_MS);
+    return () => {
+      stop = true;
+      window.clearInterval(timer);
+    };
+  }, [id, view, loadResult]);
+
+  const start = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!url.trim() || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api<{ id?: string; status?: Status["status"]; domain?: string; error?: string }>("start/", {
+        method: "POST",
+        body: JSON.stringify({ url: url.trim(), turnstile_token: turnstile.token, src: "preview_page", utm: utm() }),
+      });
+      if (!r.ok || !r.data.id) {
+        setError(ERRORS[r.data.error || ""] || "Something went wrong. Please try again.");
+        turnstile.reset();
+        return;
+      }
+      setId(r.data.id);
+      setIdInUrl(r.data.id);
+      setStatus({ id: r.data.id, status: r.data.status || "running", progress: {}, teaser: { domain: r.data.domain }, lead: false });
+      startedAt.current = Date.now();
+      leadSent.current = false;
+      setView(r.data.status === "unsupported" ? "unsupported" : r.data.status === "ready" ? "gate" : "building");
+      window.scrollTo({ top: 0 });
+    } catch {
+      setError("We couldn't reach Aurevia. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const restart = () => {
+    setIdInUrl(null);
+    setId(null);
+    setStatus(null);
+    setResult(null);
+    setView("form");
+  };
+
+  const onLead = async () => {
+    leadSent.current = true;
+    if (view === "unsupported") return setView("thanks");
+    if (id && !(await loadResult(id))) setView("waiting");
+  };
+
+  const domain = result?.domain || status?.teaser.domain || "";
+
+  return (
+    <>
+      {view === "form" && (
+        <section className={h.hero}>
+          <span className={h.grain} aria-hidden="true" />
+          <HeroWatermark />
+          <div className={s.wrap}>
+            <div className={s.landing}>
+              <h1 className={h.title}>
+                See Aurevia on your store, <span className={`${h.accent} ${h.accentLine}`}>before you install it.</span>
+              </h1>
+              <p className={h.lede}>
+                Enter your store&apos;s address. Aurevia reads your products and policies, then shows you the conversations your
+                shoppers would have.
+              </p>
+              <form className={s.urlform} onSubmit={start}>
+                <input
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="yourstore.com"
+                  aria-label="Your store's address"
+                  inputMode="url"
+                  autoComplete="url"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+                <button className={s.primary} disabled={busy || !url.trim() || !turnstile.ready}>
+                  {busy ? "Checking your store" : "Show my preview"} <Arrow />
+                </button>
+              </form>
+              <div ref={turnstile.ref} className={s.turnstile} />
+              {error ? <p className={s.error} role="alert">{error}</p> : <p className={s.fine}>Free, for Shopify stores. No install, no login.</p>}
+            </div>
+            <div className={s.steps}>
+              <div className={s.step}><div className={s.stepN}>1</div><h3 className={s.h3}>Drop your URL</h3><p>That is all we need to get started.</p></div>
+              <div className={s.step}><div className={s.stepN}>2</div><h3 className={s.h3}>Aurevia reads your store</h3><p>Products, prices, shipping and returns: the pages your shoppers read before they buy.</p></div>
+              <div className={s.step}><div className={s.stepN}>3</div><h3 className={s.h3}>Watch it work</h3><p>Real conversations on your homepage and in WhatsApp, built from your real catalog.</p></div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(view === "building" || view === "waiting") && status && (
+        <Building status={status} domain={domain} startedAt={startedAt.current} waiting={view === "waiting"} onChange={restart} />
+      )}
+
+      {(view === "gate" || view === "unsupported") && id && (
+        <Gate id={id} domain={domain} status={status} unsupported={view === "unsupported"} onDone={onLead} onChange={restart} />
+      )}
+
+      {view === "thanks" && (
+        <Message title="Thanks, we'll be in touch." onChange={restart}>
+          We have your details. Someone from the team will reach out about bringing Aurevia to {domain || "your store"}.
+        </Message>
+      )}
+
+      {view === "failed" && (
+        <Message title="We couldn't finish this preview." onChange={restart}>
+          Something on {domain || "the store"} stopped us from reading it fully. Try again in a few minutes, or book a walkthrough and
+          we&apos;ll show you Aurevia on your store ourselves.
+        </Message>
+      )}
+
+      {view === "result" && result && <ResultView result={result} />}
+    </>
+  );
+}
+
+/* ---------- 2. Building ---------- */
+
+function Building({ status, domain, startedAt, waiting, onChange }: { status: Status; domain: string; startedAt: number; waiting: boolean; onChange: () => void }) {
+  const [, force] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => force((n) => n + 1), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  const p = status.progress || {};
+  const t = status.teaser || {};
+  const steps = [true, !!p.store, !!p.policies, !!p.conversations].filter(Boolean).length;
+  const fill = waiting ? 0.95 : Math.min(0.92, 0.08 + steps * 0.2);
+  const phase = p.conversations ? "Finishing your preview" : p.policies ? "Writing your conversations" : p.store ? "Reading your policies" : `Opening ${domain}`;
+  const left = Math.max(0, 40 - Math.round((Date.now() - startedAt) / 1000));
+  const eta = waiting || left === 0 ? "Almost there" : `About ${left} seconds left`;
+
+  const cues: [string, string, string][] = [];
+  if (t.brand_name) cues.push(["brand", "Brand", t.brand_line ? `${t.brand_name}, ${t.brand_line}` : t.brand_name]);
+  if (p.store && t.products_found != null)
+    cues.push(["box", "Products", `${t.products_found} products${t.collections_found ? ` in ${t.collections_found} collections` : ""}`]);
+  if (p.policies) cues.push(["doc", "Policies", t.policies?.length ? `${t.policies.map((x) => POLICY_NAME[x] || x).join(" and ")} read` : "No policy pages found"]);
+  if (p.conversations) cues.push(["chat", "Conversations", "Shopper moments written"]);
+
+  return (
+    <section className={s.section}>
+      <div className={s.wrap}>
+        <div className={s.head}>
+          <div>
+            <div className={s.eyebrow}>{waiting ? "Nearly ready" : "Building your preview"}</div>
+            <h2 className={s.h3}>Aurevia is reading your store</h2>
+          </div>
+          <UrlPill domain={domain} onChange={onChange} />
+        </div>
+        <div className={s.stage}>
+          <Frame shot={t.screenshot} name={t.brand_name || domain} loading={!t.screenshot} />
+          <div className={s.card} aria-live="polite">
+            <div className={s.phase}>{phase}</div>
+            <div className={s.eta}>{eta}</div>
+            <div className={s.bar}><i style={{ transform: `scaleX(${fill})` }} /></div>
+            <div className={s.cues}>
+              {cues.map(([icon, label, text]) => (
+                <div key={label} className={s.cue}>
+                  <span className={s.cueIcon}>{ICONS[icon]}</span>
+                  <div><small>{label}</small><span>{text}</span></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function UrlPill({ domain, onChange }: { domain: string; onChange: () => void }) {
+  return (
+    <span className={s.urlpill}>
+      <span>{domain}</span>
+      <button type="button" onClick={onChange}>Change</button>
+    </span>
+  );
+}
+
+function Frame({ shot, name, loading, soft }: { shot?: string | null; name: string; loading?: boolean; soft?: boolean }) {
+  return (
+    <div className={s.frame}>
+      {shot ? (
+        <img className={`${s.shot} ${loading ? s.blurred : ""} ${soft ? s.soft : ""}`} src={shot} alt={`${name} homepage`} />
+      ) : (
+        <div className={s.noShot}><div><b>{name}</b>{!loading && <small>Homepage screenshot not available</small>}</div></div>
+      )}
+      {loading && <div className={s.scan} />}
+    </div>
+  );
+}
+
+/* ---------- 3. The gate (and the "not Shopify yet" lead form) ---------- */
+
+function Gate({ id, domain, status, unsupported, onDone, onChange }: { id: string; domain: string; status: Status | null; unsupported: boolean; onDone: () => void; onChange: () => void }) {
+  const [first, setFirst] = useState("");
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [err, setErr] = useState("");
+  const ready = status?.status === "ready";
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSending(true);
+    setErr("");
+    try {
+      const r = await api<{ ok?: boolean; error?: string; fields?: Record<string, string> }>("lead/", {
+        method: "POST",
+        body: JSON.stringify({ id, first_name: first.trim(), email: email.trim(), consent }),
+      });
+      if (r.ok) return onDone();
+      const f = r.data.fields || {};
+      setErr(f.email ? "Please enter a valid email." : f.first_name ? "Please enter your first name." : f.consent ? "Please tick the box to continue." : "Something went wrong. Please try again.");
+    } catch {
+      setErr("We couldn't reach Aurevia. Please try again.");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <section className={s.section}>
+      <div className={s.wrap}>
+        <div className={s.head}>
+          <div>
+            <div className={s.eyebrow}>{unsupported ? "Not a Shopify store yet" : "Your preview"}</div>
+            <h2 className={s.h3}>{unsupported ? "Previews work on Shopify stores for now" : ready ? "Your preview is ready" : "Almost there"}</h2>
+          </div>
+          <UrlPill domain={domain} onChange={onChange} />
+        </div>
+        <div className={`${s.stage} ${s.stageGate}`}>
+          <Frame shot={status?.teaser.screenshot} name={status?.teaser.brand_name || domain} soft={!unsupported} />
+          <form className={s.formcard} onSubmit={submit}>
+            {!unsupported && <span className={s.ready}><i />{ready ? "Your preview is ready" : "Finishing your preview"}</span>}
+            <h3 className={s.h3}>{unsupported ? "Want Aurevia on your store?" : "Where should we send it?"}</h3>
+            <p>
+              {unsupported
+                ? `We couldn't find a Shopify catalog on ${domain}. Leave your details and we'll show you Aurevia on your store ourselves.`
+                : "You'll see it right away, and we'll email you the link to share with your team."}
+            </p>
+            <label className={s.field}><span>First name</span><input value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" required maxLength={80} /></label>
+            <label className={s.field}><span>Work email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required maxLength={254} /></label>
+            <label className={s.consent}>
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
+              <span>I agree to the <a href="/privacy-policy/" target="_blank" rel="noreferrer">privacy policy</a> and to hear from Aurevia about my preview.</span>
+            </label>
+            <button className={s.primary} disabled={sending}>
+              {unsupported ? "Send my details" : "Show my preview"} <Arrow />
+            </button>
+            {err && <p className={s.error} role="alert">{err}</p>}
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Message({ title, children, onChange }: { title: string; children: React.ReactNode; onChange: () => void }) {
+  return (
+    <section className={s.section}>
+      <div className={s.wrap}>
+        <div className={s.card} style={{ maxWidth: 640 }}>
+          <h2 className={s.h3}>{title}</h2>
+          <p className={s.muted} style={{ margin: "12px 0 24px" }}>{children}</p>
+          <div className={s.nightActions}>
+            <button type="button" className={s.secondary} onClick={onChange}>Try another store</button>
+            <a className={s.primary} href="/book-demo/">Book a walkthrough <Arrow /></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 4. The result ---------- */
+
+type Step = { from: "shopper" | "agent"; text: string; products: Product[] };
+
+function ResultView({ result }: { result: Result }) {
+  const keys = result.scenarios.map((x) => x.key);
+  const [active, setActive] = useState<Scenario["key"]>(keys[0]);
+  const [copied, setCopied] = useState(false);
+  const name = result.brand.name || result.domain;
+  const byHandle = Object.fromEntries(result.products.map((p) => [p.handle, p]));
+  const scenario = result.scenarios.find((x) => x.key === active) || result.scenarios[0];
+  const steps: Step[] = scenario.messages.map((m) => ({ from: m.from, text: m.text, products: m.products.map((x) => byHandle[x]).filter(Boolean) }));
+  const [cueTitle, cueText] = SCENARIO_CUE[scenario.key];
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard blocked: the address bar still has the link */
+    }
+  };
+
+  return (
+    <>
+      <section className={s.section}>
+        <div className={s.wrap}>
+          <div className={s.head}>
+            <div>
+              <div className={s.eyebrow}>Your preview · {result.domain}</div>
+              <h2 className={s.h2}>Aurevia on {name}</h2>
+              <p className={s.muted} style={{ marginTop: 10, maxWidth: 560 }}>
+                Every product, price and policy below came from your store. Pick a moment to watch it play.
+              </p>
+            </div>
+            <button type="button" className={s.secondary} onClick={copy}>{copied ? "Link copied" : "Copy share link"}</button>
+          </div>
+
+          <div className={s.chips} role="tablist">
+            {keys.map((k) => (
+              <button key={k} type="button" role="tab" className={s.chip} aria-selected={k === active} onClick={() => setActive(k)}>
+                {SCENARIO_LABEL[k]}
+              </button>
+            ))}
+          </div>
+
+          <div className={s.rstage}>
+            {result.screenshot ? <img className={s.shot} src={result.screenshot} alt={`${name} homepage`} /> : <div className={s.noShot}><div><b>{name}</b></div></div>}
+            <div className={s.dim} />
+            <div className={`${s.cue} ${s.rcue}`}>
+              <span className={s.cueIcon}><img src="/images/site/mark-ring.webp" alt="" /></span>
+              <div><small>{cueTitle}</small><span>{cueText}</span></div>
+            </div>
+            <Player key={scenario.key} scenario={scenario.key} steps={steps} name={name} line={result.brand.line} currency={result.currency} order={result.example_order} />
+          </div>
+          {scenario.key === "order" && <p className={s.note}>Order #1042 is an example. Once installed, Aurevia answers from your real orders.</p>}
+
+          <div className={s.found}>
+            <div><small>Products read</small><b>{result.found.products}</b></div>
+            <div><small>Collections</small><b>{result.found.collections}</b></div>
+            <div><small>Policies read</small><b>{result.found.policies.length ? result.found.policies.map((x) => POLICY_NAME[x] || x).join(", ") : "None found"}</b></div>
+            <div><small>Platform</small><b>{result.found.platform}</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section className={s.night}>
+        <div className={s.wrap}>
+          <h2 className={s.h2}>Put this on {name} today.</h2>
+          <p>Install from the Shopify App Store. Aurevia reads your products and policies the same way, so setup takes minutes.</p>
+          <div className={s.nightActions}>
+            <a className={s.primary} href={INSTALL_URL} target="_blank" rel="noreferrer">Install on Shopify <Arrow /></a>
+            <a className={s.secondary} href="/book-demo/">Book a walkthrough</a>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** Plays one scenario message by message, with the widget's typing dots before each agent reply. */
+function Player({ scenario, steps, name, line, currency, order }: { scenario: Scenario["key"]; steps: Step[]; name: string; line: string; currency: string | null; order: Result["example_order"] }) {
+  const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [shown, setShown] = useState(reduced ? steps.length : 0);
+  const [typing, setTyping] = useState(false);
+
+  useEffect(() => {
+    if (reduced) return;
+    const timers: number[] = [];
+    let t = 400;
+    steps.forEach((step, i) => {
+      if (step.from === "agent" && !(scenario === "whatsapp" && i === 0)) {
+        timers.push(window.setTimeout(() => setTyping(true), t));
+        t += 900;
+      }
+      timers.push(window.setTimeout(() => { setTyping(false); setShown(i + 1); }, t));
+      t += step.from === "shopper" ? 1100 : 1700;
+    });
+    return () => timers.forEach(window.clearTimeout);
+  }, [steps, scenario, reduced]);
+
+  const cards = (products: Product[]): CardProduct[] =>
+    products.map((p) => ({ title: p.title, price: money(p.price, currency), image: p.image }));
+
+  if (scenario === "whatsapp") {
+    return (
+      <div className={s.wa}>
+        <div className={s.waHead}>{name}<small>Business account</small></div>
+        <div className={s.waBody}>
+          {steps.slice(0, shown).map((m, i) => (
+            <div key={i} className={`${s.waMsg} ${m.from === "shopper" ? s.waMe : ""} ${s.msg}`}>
+              {m.from === "agent" && m.products[0]?.image && <img src={m.products[0].image} alt={m.products[0].title} />}
+              {m.text}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={s.win}>
+      <WidgetWindow title={name} subtitle={line || undefined} bodyClassName={s.winBody} footer={false}>
+        {steps.slice(0, shown).map((m, i) =>
+          m.from === "shopper" ? (
+            <User key={i} className={s.msg}>{m.text}</User>
+          ) : (
+            <div key={i} className={s.msg} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <Bot feedback={false}>{m.text}</Bot>
+              {scenario === "order" && order && i === steps.findIndex((x) => x.from === "agent") && (
+                <div style={{ paddingLeft: 34 }}>
+                  <Tracking order={order.order_number} status={order.status} carrier={`Shipped ${order.shipped}`} eta={`Arrives ${order.estimated_delivery}`} step={3} />
+                </div>
+              )}
+              {m.products.length > 0 && <Cards products={cards(m.products.slice(0, 2))} eager />}
+            </div>
+          ),
+        )}
+        {typing && <Bot feedback={false}><span className={s.typing}><i /><i /><i /></span></Bot>}
+      </WidgetWindow>
+    </div>
+  );
+}

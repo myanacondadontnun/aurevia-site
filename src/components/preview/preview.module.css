@@ -1,0 +1,166 @@
+/* "See Aurevia on your store" (/preview). Built on design.md: --au-* tokens only, the shared hero
+   (hero.module.css) for the landing state, glass only on the demo stage. */
+
+.wrap { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 640px) { .wrap { padding: 0 24px; } }
+
+.eyebrow {
+  font-family: var(--au-body);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--au-green-ink);
+}
+.h2 { font-family: var(--au-display); font-weight: 400; font-size: var(--au-h2); line-height: 1.05; letter-spacing: -0.02em; color: var(--au-ink); }
+.h3 { font-family: var(--au-display); font-weight: 400; font-size: var(--au-h3); line-height: 1.05; letter-spacing: -0.02em; color: var(--au-ink); }
+.muted { color: var(--au-ink-2); }
+
+.primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; padding: 0 26px; border: 0; border-radius: var(--au-r-pill);
+  background: var(--au-green); color: var(--au-white);
+  font: 600 1rem var(--au-body); cursor: pointer; white-space: nowrap;
+  box-shadow: 0 12px 34px -14px rgb(0 127 104 / 0.55);
+  transition: background-color 200ms var(--au-ease);
+}
+.primary:hover { background: var(--au-green-hover); }
+.primary:disabled { opacity: 0.6; cursor: default; }
+.primary svg { width: 17px; height: 17px; transition: transform 200ms var(--au-ease); }
+.primary:hover:not(:disabled) svg { transform: translateX(3px); }
+.primary:focus-visible, .secondary:focus-visible, .chip:focus-visible { outline: 2px solid var(--au-green); outline-offset: 3px; }
+.secondary {
+  display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 22px;
+  border: 1px solid var(--au-rule); border-radius: var(--au-r-pill); background: rgb(255 255 255 / 0.6);
+  color: var(--au-ink); font: 600 0.9375rem var(--au-body); cursor: pointer; white-space: nowrap;
+  transition: background-color 200ms var(--au-ease);
+}
+.secondary:hover { background: var(--au-white); }
+
+/* ---------- 1. Landing (inside the shared hero) ---------- */
+.landing { position: relative; max-width: 720px; padding: 128px 0 0; }
+.landing h1 span { font-family: var(--au-display); }
+@media (min-width: 1024px) { .landing { padding-top: 152px; } }
+.urlform {
+  display: flex; align-items: center; gap: 8px; max-width: 580px; margin-top: 34px;
+  padding: 6px 6px 6px 22px; border-radius: var(--au-r-pill); background: var(--au-white); box-shadow: var(--au-shadow-2);
+}
+.urlform input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 500 1.0625rem var(--au-body); color: var(--au-ink); }
+.urlform input::placeholder { color: var(--au-ink-3); }
+@media (max-width: 559px) {
+  .urlform { flex-direction: column; align-items: stretch; padding: 8px; border-radius: var(--au-r-lg); }
+  .urlform input { height: 46px; padding: 0 12px; }
+}
+.fine { margin-top: 14px; font-size: 0.8125rem; color: var(--au-ink-3); }
+.error { margin-top: 14px; font-size: 0.875rem; color: #9a3412; }
+.turnstile { margin-top: 14px; min-height: 0; }
+.steps { display: grid; gap: 20px; margin-top: 72px; padding-bottom: 112px; }
+@media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); margin-top: 88px; } }
+.step { background: var(--au-white); border-radius: var(--au-r-lg); box-shadow: var(--au-shadow-1); padding: 28px; }
+.stepN { font-family: var(--au-display); font-size: 1.75rem; color: var(--au-green); }
+.step h3 { margin: 10px 0 8px; }
+.step p { margin: 0; font-size: 0.9375rem; color: var(--au-ink-2); }
+
+/* ---------- 2/3. Building and the gate ---------- */
+.section { padding: 128px 0 112px; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
+.head .h3, .head .h2 { margin-top: 8px; }
+.urlpill {
+  display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
+  padding: 6px 6px 6px 14px; border-radius: var(--au-r-pill); background: var(--au-white); box-shadow: var(--au-shadow-1);
+  font-size: 0.875rem; font-weight: 600; color: var(--au-ink);
+}
+.urlpill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.urlpill button { flex: none; border: 0; border-radius: var(--au-r-pill); background: var(--au-green-wash); color: var(--au-green-ink); padding: 5px 12px; font: 600 0.8125rem var(--au-body); cursor: pointer; }
+
+.stage { display: grid; gap: 28px; align-items: start; }
+@media (min-width: 1024px) { .stage { grid-template-columns: minmax(0, 1fr) 320px; } .stageGate { grid-template-columns: minmax(0, 1fr) 400px; } }
+
+.frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--au-r-xl); background: var(--au-paper-2); box-shadow: var(--au-shadow-2); }
+.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: filter 900ms var(--au-ease), opacity 900ms var(--au-ease); }
+.blurred { filter: blur(14px) saturate(0.6); opacity: 0.55; }
+.soft { filter: blur(3px); }
+.noShot { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
+.noShot b { display: block; font-family: var(--au-display); font-weight: 400; font-size: var(--au-h2); color: var(--au-ink); }
+.noShot small { display: block; margin-top: 8px; font-size: 0.875rem; color: var(--au-ink-3); }
+.scan { position: absolute; left: 0; right: 0; height: 120px; background: linear-gradient(transparent, var(--au-green-wash), transparent); animation: scan 2.6s var(--au-ease) infinite; pointer-events: none; }
+@keyframes scan { from { top: -120px; } to { top: 100%; } }
+
+.card { background: var(--au-white); border-radius: var(--au-r-lg); box-shadow: var(--au-shadow-1); padding: 24px; }
+.phase { font-weight: 600; color: var(--au-ink); }
+.eta { margin-top: 2px; font-size: 0.8125rem; color: var(--au-ink-3); }
+.bar { height: 4px; margin: 16px 0 20px; overflow: hidden; border-radius: 4px; background: var(--au-rule); }
+.bar i { display: block; width: 100%; height: 100%; background: var(--au-green); transform-origin: left; transition: transform 900ms var(--au-ease); }
+.cues { display: flex; flex-direction: column; gap: 10px; }
+.cue { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--au-r-md); background: var(--au-white); box-shadow: var(--au-shadow-1); animation: rise 420ms var(--au-ease) both; }
+.cueIcon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--au-r-sm); background: var(--au-green-wash); color: var(--au-green); }
+.cueIcon svg { width: 16px; height: 16px; }
+.cueIcon img { width: 18px; height: 18px; }
+.cue small { display: block; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--au-green-ink); }
+.cue span { font-size: 0.875rem; color: var(--au-ink); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.formcard { background: var(--au-white); border-radius: var(--au-r-lg); box-shadow: var(--au-shadow-2); padding: 32px; }
+.formcard p { margin: 8px 0 22px; font-size: 0.9375rem; color: var(--au-ink-2); }
+.ready { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 5px 12px; border-radius: var(--au-r-pill); background: var(--au-green-wash); color: var(--au-green-ink); font-size: 0.8125rem; font-weight: 600; }
+.ready i { width: 7px; height: 7px; border-radius: 50%; background: var(--au-green); }
+.field { display: block; margin-bottom: 14px; }
+.field span { display: block; margin-bottom: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--au-ink); }
+.field input { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--au-rule); border-radius: var(--au-r-sm); background: var(--au-white); font: 1rem var(--au-body); color: var(--au-ink); }
+.field input:focus { outline: 2px solid var(--au-green); outline-offset: 0; border-color: transparent; }
+.consent { display: flex; gap: 10px; margin: 6px 0 20px; font-size: 0.8125rem; color: var(--au-ink-2); }
+.consent input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; -webkit-appearance: checkbox; appearance: auto; accent-color: var(--au-green); }
+.consent a { color: var(--au-green-ink); text-decoration: underline; }
+.formcard .primary { width: 100%; }
+
+/* ---------- 4. Result ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.chip { padding: 8px 16px; border: 1px solid var(--au-rule); border-radius: var(--au-r-pill); background: var(--au-white); color: var(--au-ink-2); font: 600 0.8125rem var(--au-body); cursor: pointer; transition: background-color 200ms var(--au-ease), color 200ms var(--au-ease); }
+.chip[aria-selected="true"] { border-color: var(--au-ink); background: var(--au-ink); color: var(--au-white); }
+
+.rstage { position: relative; min-height: 640px; overflow: hidden; border-radius: var(--au-r-xl); background: var(--au-paper-2); box-shadow: var(--au-shadow-2); }
+@media (min-width: 1024px) { .rstage { min-height: 0; aspect-ratio: 16 / 9.4; } }
+.rstage .shot { filter: none; opacity: 1; }
+.dim { position: absolute; inset: 0; background: rgb(16 32 28 / 0.14); }
+.rcue { position: absolute; left: 24px; bottom: 24px; max-width: 300px; }
+@media (max-width: 1023px) { .rcue { display: none; } }
+.win { position: absolute; right: 16px; bottom: 16px; left: 16px; display: flex; max-height: calc(100% - 32px); }
+@media (min-width: 640px) { .win { left: auto; right: 24px; bottom: 24px; width: 380px; max-height: calc(100% - 48px); } }
+.win > div { max-width: none; }
+.winBody { justify-content: flex-end; min-height: 380px; max-height: 470px; overflow: hidden; }
+.msg { animation: rise 420ms var(--au-ease) both; }
+.typing { display: flex; gap: 4px; padding: 4px 0; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: rgb(45 55 55 / 0.35); animation: dot 1s infinite; }
+.typing i:nth-child(2) { animation-delay: 0.15s; }
+.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dot { 50% { opacity: 0.25; } }
+
+/* WhatsApp thread (the channel scenario): plain, no phone frame. */
+.wa { position: absolute; right: 16px; bottom: 16px; left: 16px; overflow: hidden; border-radius: 12px; background: #efeae2; box-shadow: 0 24px 48px rgb(15 15 15 / 0.18); font-family: var(--au-body); }
+@media (min-width: 640px) { .wa { left: auto; right: 24px; bottom: 24px; width: 360px; } }
+.waHead { padding: 12px 14px; background: #075e54; color: #fff; font-size: 14px; font-weight: 600; }
+.waHead small { display: block; font-size: 11px; font-weight: 400; opacity: 0.75; }
+.waBody { display: flex; flex-direction: column; gap: 8px; min-height: 260px; padding: 14px; justify-content: flex-end; }
+.waMsg { max-width: 88%; padding: 8px 10px; border-radius: 0 8px 8px 8px; background: #fff; color: #111b21; font-size: 13px; line-height: 1.45; box-shadow: 0 1px 1px rgb(0 0 0 / 0.08); }
+.waMe { align-self: flex-end; border-radius: 8px 0 8px 8px; background: #d9fdd3; }
+.waMsg img { display: block; width: 100%; max-height: 180px; margin-bottom: 6px; border-radius: 6px; object-fit: cover; }
+
+.note { margin-top: 14px; font-size: 0.8125rem; color: var(--au-ink-3); }
+.found { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 28px; }
+@media (min-width: 900px) { .found { grid-template-columns: repeat(4, 1fr); } }
+.found div { padding: 22px 24px; border-radius: var(--au-r-lg); background: var(--au-white); box-shadow: var(--au-shadow-1); }
+.found small { font-size: 0.8125rem; color: var(--au-ink-3); }
+.found b { display: block; margin-top: 4px; font-family: var(--au-display); font-size: 1.5rem; font-weight: 400; color: var(--au-ink); }
+
+.night { position: relative; overflow: hidden; margin-top: 112px; padding: 96px 0; background: var(--au-night); color: var(--au-white); }
+.night .h2 { max-width: 640px; color: var(--au-white); }
+.night p { max-width: 520px; margin: 16px 0 30px; color: rgb(255 255 255 / 0.68); }
+.nightActions { display: flex; flex-wrap: wrap; gap: 10px; }
+.night .secondary { background: transparent; border-color: rgb(255 255 255 / 0.24); color: var(--au-white); }
+.night .secondary:hover { background: rgb(255 255 255 / 0.08); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scan, .typing i { animation: none; }
+  .cue, .msg { animation: none; }
+  .shot, .bar i, .primary, .primary svg { transition: none; }
+}
