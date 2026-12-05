@@ -284,7 +284,7 @@ export default function StorePreview() {
       {view === "form" && (
         <section className={h.hero}>
           <span className={h.grain} aria-hidden="true" />
-          <HeroWatermark />
+          <HeroWatermark className={s.ring} />
           <div className={s.wrap}>
             <div className={s.landing}>
               <h1 className={h.title}>

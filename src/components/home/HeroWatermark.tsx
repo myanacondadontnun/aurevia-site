@@ -50,10 +50,10 @@ function useSpin<T extends HTMLElement>() {
 
 /** The hero's signature: the Aurevia ring cropped by the right edge, turning slowly (shared by the home and product
     heroes, which both use hero.module.css). */
-export default function HeroWatermark() {
+export default function HeroWatermark({ className = "" }: { className?: string }) {
   const spinRef = useSpin<HTMLSpanElement>();
   return (
-    <span className={h.watermark} aria-hidden="true">
+    <span className={`${h.watermark} ${className}`} aria-hidden="true">
       <span ref={spinRef} className={h.watermarkSpin} />
     </span>
   );

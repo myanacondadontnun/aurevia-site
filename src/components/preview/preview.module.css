@@ -41,6 +41,11 @@
 .landing { position: relative; max-width: 720px; padding: 128px 0 0; }
 .landing h1 span { font-family: var(--au-display); }
 @media (min-width: 1024px) { .landing { padding-top: 152px; } }
+/* The shared ring, quieter on this page: there is no demo on the right for it to sit behind, so it stays
+   small, mostly off the right edge and faint, clear of the headline and the address box. */
+span.ring { top: 340px; height: 760px; transform: translate(62%, -50%); opacity: 0.5; }
+@media (max-width: 1023px) { span.ring { top: auto; bottom: -120px; height: 420px; transform: translateX(58%); opacity: 0.4; } }
+
 .urlform {
   display: flex; align-items: center; gap: 8px; max-width: 580px; margin-top: 34px;
   padding: 6px 6px 6px 22px; border-radius: var(--au-r-pill); background: var(--au-white); box-shadow: var(--au-shadow-2);
