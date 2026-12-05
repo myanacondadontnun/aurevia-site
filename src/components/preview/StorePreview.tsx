@@ -463,7 +463,7 @@ function Gate({ id, domain, status, unsupported, onDone, onChange }: { id: strin
           <UrlPill domain={domain} onChange={onChange} />
         </div>
         <div className={`${s.stage} ${s.stageGate}`}>
-          <Frame shot={status?.teaser.screenshot} name={status?.teaser.brand_name || domain} soft={!unsupported} />
+          <Frame shot={status?.teaser.screenshot} name={status?.teaser.brand_name || domain} soft={!unsupported} loading={!unsupported && !status?.teaser.shot_status} />
           <form className={s.formcard} onSubmit={submit}>
             {!unsupported && <span className={s.ready}><i />{ready ? "Your preview is ready" : "Finishing your preview"}</span>}
             <h3 className={s.h3}>{unsupported ? "Want Aurevia on your store?" : "Where should we send it?"}</h3>
