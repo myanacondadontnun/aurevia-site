@@ -245,7 +245,11 @@ export default function StorePreview() {
         body: JSON.stringify({ url: url.trim(), turnstile_token: turnstile.token, src: "preview_page", utm: utm() }),
       });
       if (!r.ok || !r.data.id) {
-        setError(ERRORS[r.data.error || ""] || "Something went wrong. Please try again.");
+        setError(
+          r.status === 429 && !r.data.error
+            ? "You've started a few previews in a short time. Please try again in a few minutes."
+            : ERRORS[r.data.error || ""] || "Something went wrong. Please try again.",
+        );
         turnstile.reset();
         return;
       }
