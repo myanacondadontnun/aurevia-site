@@ -12,7 +12,11 @@ import { Bot, Cards, Tracking, User, WidgetWindow, type CardProduct } from "@/co
 import s from "./preview.module.css";
 
 const API = (process.env.NEXT_PUBLIC_AUREVIA_API_URL || "https://api.aurevia.io").replace(/\/$/, "");
-const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
+// Cloudflare Turnstile site key (public), registered for aurevia.io and its subdomains. Only used on
+// those hosts, so local and preview builds are not blocked by a key that does not cover them.
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "0x4AAAAAAGhd0cq58eiDJvhK";
+const turnstileKey = () =>
+  typeof window !== "undefined" && /(^|\.)aurevia\.io$/.test(window.location.hostname) ? TURNSTILE_SITE_KEY : "";
 const INSTALL_URL = "https://apps.shopify.com/aurevia";
 const GATE_AFTER_MS = 25_000;
 const POLL_MS = 2_000;
@@ -130,12 +134,14 @@ function useTurnstile() {
   const ref = useRef<HTMLDivElement>(null);
   const [token, setToken] = useState("");
   const widget = useRef<string | null>(null);
+  const [key, setKey] = useState("");
+  useEffect(() => setKey(turnstileKey()), []);
   useEffect(() => {
-    if (!TURNSTILE_KEY || !ref.current) return;
+    if (!key || !ref.current) return;
     const render = () => {
       if (!ref.current || !window.turnstile || widget.current) return;
       widget.current = window.turnstile.render(ref.current, {
-        sitekey: TURNSTILE_KEY,
+        sitekey: key,
         appearance: "interaction-only",
         callback: (t: string) => setToken(t),
         "expired-callback": () => setToken(""),
@@ -147,12 +153,12 @@ function useTurnstile() {
     script.async = true;
     script.onload = render;
     document.head.appendChild(script);
-  }, []);
+  }, [key]);
   const reset = useCallback(() => {
     setToken("");
     if (window.turnstile && widget.current) window.turnstile.reset(widget.current);
   }, []);
-  return { ref, token, ready: !TURNSTILE_KEY || !!token, reset };
+  return { ref, token, ready: !key || !!token, reset };
 }
 
 /* ======================================================================================= */
