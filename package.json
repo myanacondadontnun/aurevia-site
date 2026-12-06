@@ -4,8 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0 --turbopack",
-    "prebuild": "node scripts/fetch-shopify-rating.mjs",
-    "build": "next build",
+    "build": "node scripts/fetch-shopify-rating.mjs && next build",
     "start": "next start",
     "lint": "bunx biome lint --write && bunx tsc --noEmit",
     "format": "bunx biome format --write"

@@ -1,4 +1,4 @@
-// Runs before every `next build` (the "prebuild" script). Reads the live rating and review count from the
+// Runs at the start of every build (the "build" script runs it before `next build`). Reads the live rating and review count from the
 // Shopify App Store listing's own structured data and writes src/lib/shopify-rating.json, which lib/reviews.ts
 // imports. If the fetch fails or the data looks wrong, the committed JSON is left as it is, so a build never
 // breaks and never shows an invented number.
