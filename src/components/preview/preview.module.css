@@ -134,8 +134,54 @@ span.ring { top: 340px; height: 760px; transform: translate(62%, -50%); opacity:
 .tab { flex: 1 1 auto; padding: 8px 14px; border: 0; border-radius: var(--au-r-pill); background: transparent; color: var(--au-ink-2); font: 600 0.8125rem var(--au-body); white-space: nowrap; cursor: pointer; transition: background-color 200ms var(--au-ease), color 200ms var(--au-ease); }
 .tab[aria-selected="true"] { background: var(--au-ink); color: var(--au-white); }
 .tab:focus-visible { outline: 2px solid var(--au-green); outline-offset: 2px; }
-.tabShort { display: none; }
-@media (max-width: 559px) { .tabLong { display: none; } .tabShort { display: inline; } }
+/* The site menu slides away while the stage is pinned full screen; the tabs move up into its place. */
+/* (The #navbar rules live in globals.css: CSS modules only take selectors with a local class.) */
+.tabs, .stepper { transition: top 300ms var(--au-ease); }
+:global(html[data-preview-pinned]) .tabs, :global(html[data-preview-pinned]) .stepper { top: 20px; }
+
+/* Phones: the tab bar becomes one label with arrows, plus a dot per moment. */
+.stepper { display: none; }
+@media (max-width: 559px) {
+  .tabs { display: none; }
+  .stepper { position: absolute; top: 84px; left: 50%; z-index: 2; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+}
+.stepperPill {
+  display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--au-r-pill);
+  background: rgb(255 255 255 / 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--au-shadow-2);
+}
+.stepperPill span { min-width: 150px; padding: 0 6px; text-align: center; font: 600 0.875rem var(--au-body); color: var(--au-ink); white-space: nowrap; }
+.stepperPill button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--au-ink); color: var(--au-white); cursor: pointer; }
+.stepperPill button:disabled { background: var(--au-rule); color: var(--au-ink-3); cursor: default; }
+.stepperPill svg { width: 16px; height: 16px; }
+.dots { display: flex; gap: 6px; padding: 5px 8px; border-radius: var(--au-r-pill); background: rgb(255 255 255 / 0.7); }
+.dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgb(16 32 28 / 0.25); cursor: pointer; transition: width 200ms var(--au-ease), background-color 200ms var(--au-ease); }
+.dots button[aria-current="true"] { width: 18px; border-radius: 4px; background: var(--au-ink); }
+
+/* Floating "Book a demo" bar on the result. */
+.demoBar {
+  position: fixed; left: 50%; bottom: 20px; z-index: 40; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 24px);
+  padding: 8px 8px 8px 24px; border-radius: var(--au-r-pill);
+  background: rgb(20 30 28 / 0.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.45); color: var(--au-white);
+  animation: barIn 420ms var(--au-ease) both;
+}
+@keyframes barIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.demoText b { display: block; font: 600 0.9375rem var(--au-body); }
+.demoText span { display: block; font-size: 0.8125rem; color: rgb(255 255 255 / 0.68); }
+.demoBtn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: var(--au-r-pill); background: var(--au-white); color: var(--au-ink); font: 600 0.9375rem var(--au-body); white-space: nowrap; }
+.demoBtn svg { width: 18px; height: 18px; }
+.demoBtn:hover { background: var(--au-paper); }
+.demoClose { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.12); color: var(--au-white); cursor: pointer; }
+.demoClose svg { width: 14px; height: 14px; }
+.demoBtn:focus-visible, .demoClose:focus-visible, .stepperPill button:focus-visible, .dots button:focus-visible { outline: 2px solid var(--au-green); outline-offset: 2px; }
+@media (max-width: 639px) {
+  .demoBar { bottom: 84px; gap: 10px; padding-left: 16px; }
+  .demoText b { font-size: 0.8125rem; }
+  .demoText span { display: none; }
+  .demoBtn { height: 40px; padding: 0 14px; font-size: 0.8125rem; }
+}
+@media (prefers-reduced-motion: reduce) { .demoBar { animation: none; } }
 .rcue { position: absolute; left: 24px; bottom: 24px; max-width: 300px; }
 @media (max-width: 1023px) { .rcue { display: none; } }
 .after { padding: 56px 0 0; }
@@ -190,3 +236,5 @@ span.ring { top: 340px; height: 760px; transform: translate(62%, -50%); opacity:
   .cue, .msg { animation: none; }
   .shot, .bar i, .primary, .primary svg { transition: none; }
 }
+/* Below desktop the bar would sit on the widget, so it waits until the pinned stage has scrolled past. */
+@media (max-width: 1023px) { :global(html[data-preview-pinned]) .demoBar { display: none; } }

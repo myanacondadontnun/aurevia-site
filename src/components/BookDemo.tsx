@@ -14,7 +14,7 @@ import b from "./bookDemo.module.css";
  */
 
 /** Ritwik's booking calendar. Name, email and the store domain are prefilled from the form. */
-const CALENDLY_URL = "https://calendly.com/ritwik-mandal-aurevia/30min";
+export const CALENDLY_URL = "https://calendly.com/ritwik-mandal-aurevia/30min";
 const LEAD_ENDPOINT =
   "https://script.google.com/macros/s/AKfycby2Um5z2N6m9X1WzbNACYogzZf60qtXeoMYaZEg0zIKwCyZQ6CL_53HUcAibwzx92fKlw/exec";
 

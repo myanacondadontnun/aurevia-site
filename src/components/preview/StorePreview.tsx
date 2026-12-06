@@ -10,6 +10,7 @@ import h from "@/components/home/hero.module.css";
 import HeroWatermark from "@/components/home/HeroWatermark";
 import { Bot, Cards, Tracking, User, WidgetWindow, type CardProduct } from "@/components/home/Widget";
 import { WhatsAppChat, type ThreadMessage } from "@/components/home/ChannelThreads";
+import { CALENDLY_URL } from "@/components/BookDemo";
 import s from "./preview.module.css";
 
 const API = (process.env.NEXT_PUBLIC_AUREVIA_API_URL || "https://api.aurevia.io").replace(/\/$/, "");
@@ -20,6 +21,7 @@ const turnstileKey = () =>
   typeof window !== "undefined" && /(^|\.)aurevia\.io$/.test(window.location.hostname) ? TURNSTILE_SITE_KEY : "";
 const INSTALL_URL = "https://apps.shopify.com/aurevia";
 const GATE_AFTER_MS = 25_000;
+const LEAD_KEY = "aurevia_preview_lead";
 const POLL_MS = 2_000;
 
 type Teaser = {
@@ -65,7 +67,6 @@ const SCENARIO_LABEL: Record<Scenario["key"], string> = {
   order: "Where is my order",
   whatsapp: "WhatsApp cart nudge",
 };
-const SCENARIO_SHORT: Record<Scenario["key"], string> = { shop: "Choosing", returns: "Returns", order: "My order", whatsapp: "WhatsApp" };
 const SCENARIO_CUE: Record<Scenario["key"], [string, string]> = {
   shop: ["Recommends", "Picked from your own catalog"],
   returns: ["Policy answer", "Quoted from your store's policies"],
@@ -449,7 +450,11 @@ function Gate({ id, domain, status, unsupported, onDone, onChange }: { id: strin
         method: "POST",
         body: JSON.stringify({ id, first_name: first.trim(), email: email.trim(), consent }),
       });
-      if (r.ok) return onDone();
+      if (r.ok) {
+        // Kept on this device only, so the "Book a demo" bar can hand them to the calendar already filled in.
+        try { sessionStorage.setItem(LEAD_KEY, JSON.stringify({ id, name: first.trim(), email: email.trim() })); } catch { /* private mode */ }
+        return onDone();
+      }
       const f = r.data.fields || {};
       setErr(f.email ? "Please enter a valid email." : f.first_name ? "Please enter your first name." : f.consent ? "Please tick the box to continue." : "Something went wrong. Please try again.");
     } catch {
@@ -540,11 +545,18 @@ function ResultView({ result }: { result: Result }) {
       const into = Math.min(Math.max(-el.getBoundingClientRect().top, 0), travel);
       const i = Math.min(keys.length - 1, Math.floor((into / Math.max(travel, 1)) * keys.length));
       setActive((cur) => (cur === keys[i] ? cur : keys[i]));
+      // While the stage fills the screen the site menu steps aside, so the store is the whole view.
+      const r = el.getBoundingClientRect();
+      document.documentElement.toggleAttribute("data-preview-pinned", r.top <= 1 && r.bottom >= window.innerHeight - 1);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      document.documentElement.removeAttribute("data-preview-pinned");
+    };
   }, [keys.join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const jump = (k: Scenario["key"]) => {
@@ -597,10 +609,24 @@ function ResultView({ result }: { result: Result }) {
           <div className={s.tabs} role="tablist">
             {keys.map((k) => (
               <button key={k} type="button" role="tab" className={s.tab} aria-selected={k === active} onClick={() => jump(k)}>
-                <span className={s.tabLong}>{SCENARIO_LABEL[k]}</span>
-                <span className={s.tabShort}>{SCENARIO_SHORT[k]}</span>
+                {SCENARIO_LABEL[k]}
               </button>
             ))}
+          </div>
+          {/* Phones: one label with arrows, and a dot per moment. */}
+          <div className={s.stepper}>
+            <div className={s.stepperPill}>
+              <button type="button" aria-label="Previous" disabled={keys.indexOf(active) <= 0} onClick={() => jump(keys[keys.indexOf(active) - 1])}>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+              </button>
+              <span aria-live="polite">{SCENARIO_LABEL[active]}</span>
+              <button type="button" aria-label="Next" disabled={keys.indexOf(active) >= keys.length - 1} onClick={() => jump(keys[keys.indexOf(active) + 1])}>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+              </button>
+            </div>
+            <div className={s.dots}>
+              {keys.map((k) => <button key={k} type="button" aria-label={SCENARIO_LABEL[k]} aria-current={k === active} onClick={() => jump(k)} />)}
+            </div>
           </div>
           <div className={`${s.cue} ${s.rcue}`}>
             <span className={s.cueIcon}><img src="/images/site/mark-ring.webp" alt="" /></span>
@@ -620,6 +646,8 @@ function ResultView({ result }: { result: Result }) {
           </div>
         </div>
       </section>
+
+      <DemoBar id={result.id} domain={result.domain} />
 
       {whatsapp && <WhatsAppSection scenario={whatsapp} name={name} byHandle={byHandle} currency={result.currency} />}
 
@@ -744,5 +772,42 @@ function WhatsAppSection({ scenario, name, byHandle, currency }: { scenario: Sce
         </div>
       </div>
     </section>
+  );
+}
+
+/** Floating "Book a demo" bar on the result. The person who filled the gate on this device goes straight to
+ *  the calendar with their name, email and store filled in; anyone opening a shared link gets the demo form. */
+function DemoBar({ id, domain }: { id: string; domain: string }) {
+  const [open, setOpen] = useState(false);
+  const [lead, setLead] = useState<{ name: string; email: string } | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(LEAD_KEY) || "null");
+      if (saved && saved.id === id && saved.email) setLead({ name: saved.name || "", email: saved.email });
+    } catch { /* nothing saved */ }
+    const t = window.setTimeout(() => setOpen(true), 1500);
+    return () => window.clearTimeout(t);
+  }, [id]);
+
+  if (!open) return null;
+  const href = lead
+    ? `${CALENDLY_URL}?${new URLSearchParams({ name: lead.name, email: lead.email, a1: domain }).toString()}`
+    : "/book-demo/";
+
+  return (
+    <div className={s.demoBar} role="region" aria-label="Book a demo">
+      <div className={s.demoText}>
+        <b>Want this live on your store?</b>
+        <span>{lead ? "Your details are in, just pick a time" : "30 minutes, at a time that suits you"}</span>
+      </div>
+      <a className={s.demoBtn} href={href}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /></svg>
+        Book a demo
+      </a>
+      <button type="button" className={s.demoClose} aria-label="Close" onClick={() => setOpen(false)}>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+      </button>
+    </div>
   );
 }

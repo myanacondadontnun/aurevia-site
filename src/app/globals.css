@@ -3421,3 +3421,7 @@
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
+
+/* /preview: the site menu slides away while the store preview is pinned full screen (StorePreview sets the attribute). */
+#navbar { transition: transform 300ms var(--au-ease), opacity 300ms var(--au-ease); }
+html[data-preview-pinned] #navbar { transform: translateY(-120%); opacity: 0; pointer-events: none; }
