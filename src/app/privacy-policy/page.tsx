@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPageLayout
       title="Privacy Policy"
-      lastUpdated="20 August 2026"
+      lastUpdated="6 December 2026"
       intro="Aurevia Artificial Intelligence Ltd (“Aurevia”, “we”, “us”) builds an AI sales and support assistant for Shopify merchants. This policy explains what we collect, why, and the choices you have, whether you're a merchant using Aurevia or a shopper chatting with it on a merchant's storefront."
       relatedLinks={[
         { href: "/terms", label: "Terms & Conditions" },
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
                 keep it secure.
               </p>
               <p>
-                <strong>Cookies and similar technology:</strong> we use a small number of cookies and local
+                <strong>Cookies and similar technology in the chat widget:</strong> we use a small number of cookies and local
                 storage entries to keep a chat session connected across page loads and to remember basic
                 preferences. We do not use these for cross-site ad tracking.
               </p>
@@ -58,7 +58,48 @@ export default function PrivacyPolicyPage() {
           ),
         },
         {
-          heading: "3. How we use it",
+          heading: "3. Cookies on aurevia.io",
+          id: "cookies",
+          body: (
+            <>
+              <p>
+                When you first visit aurevia.io we ask before setting anything that tracks you. You can choose{" "}
+                <strong>Accept all</strong> or <strong>Only essentials</strong>, and change your mind at any time
+                with the &ldquo;Cookie settings&rdquo; link at the bottom of every page. We remember your choice
+                in your browser for six months.
+              </p>
+              <p>
+                <strong>Essential (always on):</strong> the Aurevia chat widget on this site, Cloudflare Turnstile
+                (a bot check on the store preview), and browser storage that remembers your cookie choice and,
+                on the store preview, the preview you are viewing. These do not track you across other sites.
+              </p>
+              <p>
+                <strong>Only if you choose Accept all:</strong>
+              </p>
+              <ul className="list-disc pl-6 space-y-1">
+                <li>
+                  <strong>Google Analytics</strong> (Google): counts visits and which pages and steps people use,
+                  such as starting a store preview or booking a demo, so we can see what is useful.
+                </li>
+                <li>
+                  <strong>Meta Pixel</strong> (Meta): lets us measure our Facebook and Instagram ads and show ads
+                  to people who visited us. We send the step you reached (for example, that a preview was
+                  requested) and the store address you entered, never your name or email.
+                </li>
+                <li>
+                  <strong>Apollo</strong> (Apollo.io): identifies the company a visit comes from, so our team can
+                  follow up with businesses that showed interest.
+                </li>
+              </ul>
+              <p>
+                If you choose Only essentials, none of these three load. Booking a demo takes you to Calendly,
+                which sets its own cookies under its own policy.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "4. How we use it",
           body: (
             <ul>
               <li>To operate the chat widget: answering questions, recommending products, and assisting checkout using the merchant&apos;s live catalogue and policies.</li>
@@ -70,7 +111,7 @@ export default function PrivacyPolicyPage() {
           ),
         },
         {
-          heading: "4. AI processing and subprocessors",
+          heading: "5. AI processing and subprocessors",
           body: (
             <p>
               Aurevia generates chat responses using large language model providers under contract, who process
@@ -83,7 +124,7 @@ export default function PrivacyPolicyPage() {
           ),
         },
         {
-          heading: "5. Data sharing",
+          heading: "6. Data sharing",
           body: (
             <p>
               We don&apos;t sell personal data. We share it only with the subprocessors above, with Shopify as
@@ -93,7 +134,7 @@ export default function PrivacyPolicyPage() {
           ),
         },
         {
-          heading: "6. Data retention",
+          heading: "7. Data retention",
           body: (
             <p>
               Conversation transcripts and store data are retained for as long as a merchant&apos;s account is
@@ -104,7 +145,7 @@ export default function PrivacyPolicyPage() {
           ),
         },
         {
-          heading: "7. Your rights",
+          heading: "8. Your rights",
           body: (
             <p>
               Depending on where you&apos;re located, you may have the right to access, correct, export, or
@@ -116,7 +157,7 @@ export default function PrivacyPolicyPage() {
           ),
         },
         {
-          heading: "8. International transfers",
+          heading: "9. International transfers",
           body: (
             <p>
               Aurevia and its subprocessors may process data outside your country, including in the UK, EU, and
@@ -126,7 +167,7 @@ export default function PrivacyPolicyPage() {
           ),
         },
         {
-          heading: "9. Children's privacy",
+          heading: "10. Children's privacy",
           body: (
             <p>
               Aurevia is a business tool for Shopify merchants and is not directed at children. We don&apos;t
@@ -135,7 +176,7 @@ export default function PrivacyPolicyPage() {
           ),
         },
         {
-          heading: "10. Changes to this policy",
+          heading: "11. Changes to this policy",
           body: (
             <p>
               We&apos;ll update the date at the top of this page when this policy changes, and notify merchants
@@ -144,7 +185,7 @@ export default function PrivacyPolicyPage() {
           ),
         },
         {
-          heading: "11. Contact",
+          heading: "12. Contact",
           body: (
             <p>
               Questions or requests: <a href="mailto:sales@aurevia.io">sales@aurevia.io</a>, or use our{" "}

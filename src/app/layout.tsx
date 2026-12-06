@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces, Geist } from "next/font/google";
 import "./globals.css";
 import ClientBody from "./ClientBody";
-import Script from "next/script";
 import AureviaWidgetLoader from "@/components/AureviaWidgetLoader";
+import CookieConsent from "@/components/consent/CookieConsent";
 import JsonLd from "@/components/JsonLd";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/schema";
 
@@ -45,7 +45,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Aurevia | Shopify AI Sales Agent: Convert Visitors 24/7",
   description:
-    "Aurevia is an AI sales agent for Shopify stores: instant shopper answers, on-brand product recommendations, and 24/7 abandoned-cart recovery, with no scripts or coding required.",
+    "Aurevia is an AI sales agent for Shopify: instant answers for shoppers, on-brand product picks and 24/7 abandoned-cart recovery. No scripts, no code.",
   keywords: [
     "Shopify AI sales agent",
     "Shopify chatbot",
@@ -76,9 +76,9 @@ export const metadata: Metadata = {
     siteName: "Aurevia",
     images: [
       {
-        url: "/images/twitter_card.png",
+        url: "/opengraph-image.png",
         width: 1200,
-        height: 600,
+        height: 630,
         alt: "Aurevia, the AI sales agent for Shopify stores",
         type: "image/png",
       },
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     title: "Aurevia | Shopify AI Sales Agent: Convert Visitors 24/7",
     description:
       "An AI sales agent for Shopify: answers shoppers, recommends products, and recovers carts 24/7, trained on your store without code.",
-    images: ["/images/twitter_card.png"],
+    images: ["/opengraph-image.png"],
   },
   robots: {
     index: true,
@@ -119,77 +119,14 @@ export default function RootLayout({
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="manifest" href="/site.webmanifest" />
 
-        {/* Google Analytics */}
-        <Script
-          strategy="afterInteractive"
-          src="https://www.googletagmanager.com/gtag/js?id=G-FS8M4682ZZ"
-        />
-        <Script
-          id="google-analytics"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-FS8M4682ZZ', {
-                page_title: document.title,
-                page_location: window.location.href,
-              });
-            `,
-          }}
-        />
-
-        {/* Meta Pixel */}
-        <Script
-          id="meta-pixel"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              !function(f,b,e,v,n,t,s)
-              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-              n.queue=[];t=b.createElement(e);t.async=!0;
-              t.src=v;s=b.getElementsByTagName(e)[0];
-              s.parentNode.insertBefore(t,s)}(window, document,'script',
-              'https://connect.facebook.net/en_US/fbevents.js');
-              fbq('init', '927791903720450');
-              fbq('track', 'PageView');
-            `,
-          }}
-        />
-
-        {/* Apollo Script */}
-        <Script
-          id="apollo-tracking"
-          strategy="lazyOnload"
-          dangerouslySetInnerHTML={{
-            __html: `
-              function initApollo(){var n=Math.random().toString(36).substring(7),o=document.createElement("script");
-              o.src="https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache="+n,o.async=!0,o.defer=!0,
-              o.onload=function(){window.trackingFunctions.onLoad({appId:"688dcc1738810500199d67cb"})},
-              document.head.appendChild(o)}initApollo();
-            `,
-          }}
-        />
-
+        {/* Google Analytics, the Meta Pixel and Apollo load from <CookieConsent /> once the visitor accepts. */}
       </head>
       <body suppressHydrationWarning className="antialiased">
-        {/* Meta Pixel (noscript fallback) */}
-        <noscript>
-          <img
-            height="1"
-            width="1"
-            style={{ display: "none" }}
-            src="https://www.facebook.com/tr?id=927791903720450&ev=PageView&noscript=1"
-            alt=""
-          />
-        </noscript>
         <JsonLd data={organizationJsonLd} />
         <JsonLd data={websiteJsonLd} />
         <ClientBody>{children}</ClientBody>
         <AureviaWidgetLoader />
+        <CookieConsent />
       </body>
     </html>
   );

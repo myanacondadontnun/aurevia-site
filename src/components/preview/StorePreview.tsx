@@ -11,6 +11,7 @@ import HeroWatermark from "@/components/home/HeroWatermark";
 import { Bot, Cards, Tracking, User, WidgetWindow, type CardProduct } from "@/components/home/Widget";
 import { WhatsAppChat, type ThreadMessage } from "@/components/home/ChannelThreads";
 import { CALENDLY_URL } from "@/components/BookDemo";
+import { trackFunnel } from "@/lib/analytics";
 import s from "./preview.module.css";
 
 const API = (process.env.NEXT_PUBLIC_AUREVIA_API_URL || "https://api.aurevia.io").replace(/\/$/, "");
@@ -194,6 +195,7 @@ export default function StorePreview() {
     if (r.ok && r.status === 200 && r.data.status === "ready") {
       setResult(r.data);
       setView("result");
+      if (!fromLink) trackFunnel("preview_ready", { domain: r.data.domain });
       return true;
     }
     if (r.status === 200 && (r.data as { status?: string }).status === "failed") {
@@ -259,6 +261,7 @@ export default function StorePreview() {
       }
       setId(r.data.id);
       setIdInUrl(r.data.id);
+      trackFunnel("preview_started", { domain: r.data.domain, supported: r.data.status !== "unsupported" });
       setStatus({ id: r.data.id, status: r.data.status || "running", progress: {}, teaser: { domain: r.data.domain }, lead: false });
       startedAt.current = Date.now();
       leadSent.current = false;
@@ -452,6 +455,7 @@ function Gate({ id, domain, status, unsupported, onDone, onChange }: { id: strin
       });
       if (r.ok) {
         // Kept on this device only, so the "Book a demo" bar can hand them to the calendar already filled in.
+        trackFunnel("preview_lead", { domain, supported: !unsupported }, { event: "Lead" });
         try { sessionStorage.setItem(LEAD_KEY, JSON.stringify({ id, name: first.trim(), email: email.trim() })); } catch { /* private mode */ }
         return onDone();
       }
@@ -510,7 +514,7 @@ function Message({ title, children, onChange }: { title: string; children: React
           <p className={s.muted} style={{ margin: "12px 0 24px" }}>{children}</p>
           <div className={s.nightActions}>
             <button type="button" className={s.secondary} onClick={onChange}>Try another store</button>
-            <a className={s.primary} href="/book-demo/">Book a walkthrough <Arrow /></a>
+            <a className={s.primary} href="/book-demo/" onClick={() => trackFunnel("preview_demo_click", { from: "preview_message" }, { event: "Schedule" })}>Book a walkthrough <Arrow /></a>
           </div>
         </div>
       </div>
@@ -572,6 +576,7 @@ function ResultView({ result }: { result: Result }) {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
+      trackFunnel("preview_share_copied", { domain: result.domain });
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       /* clipboard blocked: the address bar still has the link */
@@ -656,8 +661,8 @@ function ResultView({ result }: { result: Result }) {
           <h2 className={s.h2}>Put this on {name} today.</h2>
           <p>Install from the Shopify App Store. Aurevia reads your products and policies the same way, so setup takes minutes.</p>
           <div className={s.nightActions}>
-            <a className={s.primary} href={INSTALL_URL} target="_blank" rel="noreferrer">Install on Shopify <Arrow /></a>
-            <a className={s.secondary} href="/book-demo/">Book a walkthrough</a>
+            <a className={s.primary} href={INSTALL_URL} target="_blank" rel="noreferrer" onClick={() => trackFunnel("preview_install_click", { domain: result.domain }, { event: "InstallClick", custom: true })}>Install on Shopify <Arrow /></a>
+            <a className={s.secondary} href="/book-demo/" onClick={() => trackFunnel("preview_demo_click", { domain: result.domain, from: "footer_cta" }, { event: "Schedule" })}>Book a walkthrough</a>
           </div>
         </div>
       </section>
@@ -801,7 +806,7 @@ function DemoBar({ id, domain }: { id: string; domain: string }) {
         <b>Want this live on your store?</b>
         <span>{lead ? "Your details are in, just pick a time" : "30 minutes, at a time that suits you"}</span>
       </div>
-      <a className={s.demoBtn} href={href}>
+      <a className={s.demoBtn} href={href} onClick={() => trackFunnel("preview_demo_click", { domain, from: "demo_bar", prefilled: Boolean(lead) }, { event: "Schedule" })}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /></svg>
         Book a demo
       </a>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import CookieSettingsLink from "@/components/consent/CookieSettingsLink";
 import { FacebookMark, InstagramMark, LinkedInMark } from "@/components/BrandLogos";
 
 /**
@@ -70,6 +71,7 @@ export default function Footer() {
             {LEGAL.map((link) => (
               <a key={link.href} href={link.href}>{link.label}</a>
             ))}
+            <CookieSettingsLink />
           </div>
           {/* Plain <a> for the studio credit, not <Link>: /pixel-and-code is a self-contained section whose vanilla
               script re-initialises on a real navigation, which a Next client-side transition would skip. */}

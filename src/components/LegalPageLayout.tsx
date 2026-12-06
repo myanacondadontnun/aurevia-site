@@ -3,6 +3,8 @@ import PageLayout from "@/components/PageLayout";
 
 export interface LegalSection {
   heading: string;
+  /** Optional anchor, so other pages can link straight to the section (e.g. #cookies). */
+  id?: string;
   body: React.ReactNode;
 }
 
@@ -40,7 +42,7 @@ export default function LegalPageLayout({
 
         <div className="space-y-10">
           {sections.map((s) => (
-            <section key={s.heading}>
+            <section key={s.heading} id={s.id} style={{ scrollMarginTop: 120 }}>
               <h2 className="text-xl font-medium text-foreground mb-3">{s.heading}</h2>
               <div className="text-[15px] text-muted-foreground leading-relaxed space-y-3 [&_strong]:text-foreground [&_strong]:font-medium [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_a]:text-[#00CC99] [&_a]:hover:underline">
                 {s.body}

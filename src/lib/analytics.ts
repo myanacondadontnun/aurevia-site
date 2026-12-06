@@ -82,3 +82,22 @@ export const trackContactFormSubmit = (success: boolean = true) => {
     success: success,
   });
 }; 
+// Meta Pixel (loaded only after "Accept all", see components/consent/CookieConsent.tsx).
+declare global {
+  interface Window {
+    fbq?: (command: "track" | "trackCustom", event: string, params?: Record<string, string | number | boolean | undefined>) => void;
+  }
+}
+
+/** Funnel event to Google Analytics and, when given, the Meta Pixel. Both are no-ops until the visitor accepts
+ *  cookies. Never pass names, emails or other personal data here: the store domain and the step are enough. */
+export const trackFunnel = (
+  eventName: string,
+  parameters?: Record<string, string | number | boolean | undefined>,
+  meta?: { event: string; custom?: boolean },
+) => {
+  trackEvent(eventName, parameters);
+  if (meta && typeof window !== "undefined" && window.fbq) {
+    window.fbq(meta.custom ? "trackCustom" : "track", meta.event, parameters);
+  }
+};

@@ -3425,3 +3425,29 @@
 /* /preview: the site menu slides away while the store preview is pinned full screen (StorePreview sets the attribute). */
 #navbar { transition: transform 300ms var(--au-ease), opacity 300ms var(--au-ease); }
 html[data-preview-pinned] #navbar { transform: translateY(-120%); opacity: 0; pointer-events: none; }
+
+/* Cookie banner (components/consent/CookieConsent.tsx). Bottom left, clear of the chat bubble on the right.
+   The two buttons are the same size so "Only essentials" is as easy as "Accept all". */
+.cc {
+  position: fixed; left: 16px; bottom: 16px; z-index: 60; width: min(400px, calc(100vw - 32px));
+  padding: 20px; border-radius: var(--au-r-lg); background: var(--au-white); box-shadow: var(--au-shadow-2);
+  color: var(--au-ink); font-family: var(--au-body); animation: cc-in 320ms var(--au-ease) both;
+}
+@keyframes cc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cc-title { margin: 0 0 6px; font-weight: 600; font-size: 0.9375rem; color: var(--au-ink); }
+.cc-text { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--au-ink-2); }
+.cc-text a { color: var(--au-green-ink); text-decoration: underline; }
+.cc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.cc-btn {
+  height: 42px; padding: 0 14px; border: 1px solid var(--au-rule); border-radius: var(--au-r-pill);
+  background: var(--au-white); color: var(--au-ink); font: 600 0.875rem var(--au-body); cursor: pointer;
+  transition: background-color var(--au-dur-hover) var(--au-ease);
+}
+.cc-btn:hover { background: var(--au-paper); }
+.cc-btn-primary { border-color: var(--au-green); background: var(--au-green); color: var(--au-white); }
+.cc-btn-primary:hover { background: var(--au-green-hover); }
+.cc-btn:focus-visible, .cc-text a:focus-visible, .ft-cookie:focus-visible { outline: 2px solid var(--au-green); outline-offset: 2px; }
+.ft-cookie { padding: 0; border: 0; background: none; color: var(--au-ink-2); font: inherit; cursor: pointer; transition: color var(--au-dur-hover) var(--au-ease); }
+.ft-cookie:hover { color: var(--au-ink); }
+@media (max-width: 639px) { .cc { left: 12px; right: 12px; bottom: 12px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .cc { animation: none; } }
