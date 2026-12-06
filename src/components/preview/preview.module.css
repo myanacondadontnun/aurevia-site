@@ -227,7 +227,9 @@ span.ring { top: 340px; height: 760px; transform: translate(62%, -50%); opacity:
 .night { position: relative; overflow: hidden; margin-top: 112px; padding: 96px 0; background: var(--au-night); color: var(--au-white); }
 .night .h2 { max-width: 640px; color: var(--au-white); }
 .night p { max-width: 520px; margin: 16px 0 30px; color: rgb(255 255 255 / 0.68); }
-.nightActions { display: flex; flex-wrap: wrap; gap: 10px; }
+.nightActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* Same height as the primary beside it, so the pair lines up. */
+.nightActions .secondary { height: 52px; padding: 0 26px; }
 .night .secondary { background: transparent; border-color: rgb(255 255 255 / 0.24); color: var(--au-white); }
 .night .secondary:hover { background: rgb(255 255 255 / 0.08); }
 
@@ -238,3 +240,28 @@ span.ring { top: 340px; height: 760px; transform: translate(62%, -50%); opacity:
 }
 /* Below desktop the bar would sit on the widget, so it waits until the pinned stage has scrolled past. */
 @media (max-width: 1023px) { :global(html[data-preview-pinned]) .demoBar { display: none; } }
+
+/* Instagram sits with the phone on the left, so the channel sections alternate. */
+@media (min-width: 1024px) { .flip > :last-child { order: -1; } }
+
+/* Email support inbox card. */
+.inbox { width: 100%; max-width: 520px; overflow: hidden; border-radius: var(--au-r-lg); background: var(--au-white); box-shadow: var(--au-shadow-1); font-family: var(--au-body); }
+.inboxHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: var(--au-paper); font-size: 0.875rem; color: var(--au-ink-2); }
+.inboxPill { flex: none; padding: 3px 10px; border-radius: var(--au-r-pill); background: var(--au-green-wash); color: var(--au-green-ink); font-size: 0.75rem; font-weight: 600; }
+.inboxBody { min-height: 300px; padding: 18px 20px 22px; }
+.inboxSubject { font-size: 0.8125rem; color: var(--au-ink-3); }
+.inboxMsg { display: flex; gap: 12px; margin-top: 12px; }
+.inboxMsg b, .inboxFrom b { font-size: 0.9375rem; font-weight: 600; color: var(--au-ink); }
+.inboxMsg p { margin-top: 2px; font-size: 0.9375rem; line-height: 1.45; color: var(--au-ink-2); }
+.inboxAvatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--au-paper-2); color: var(--au-ink); font-weight: 600; font-size: 0.875rem; }
+.inboxLater { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px; font-size: 0.75rem; color: var(--au-ink-3); }
+.inboxLater::before, .inboxLater::after { content: ""; flex: 1; height: 1px; background: var(--au-rule); }
+.inboxReply { padding: 16px; border-radius: var(--au-r-md); background: var(--au-paper); }
+.inboxFrom { display: flex; align-items: center; gap: 10px; }
+.inboxFrom .inboxAvatar { width: 28px; height: 28px; background: var(--au-white); border: 1px solid var(--au-rule); font-size: 0.8125rem; }
+.inboxReply p { margin-top: 10px; font-size: 0.9375rem; line-height: 1.5; color: var(--au-ink); }
+.inboxFile { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 12px; border: 1px solid var(--au-rule); border-radius: var(--au-r-sm); background: var(--au-white); font-size: 0.8125rem; font-weight: 500; color: var(--au-ink); }
+.inboxFile svg { width: 14px; height: 14px; color: var(--au-ink-3); }
+.inboxIn { animation: inboxIn 320ms var(--au-ease) both; }
+@keyframes inboxIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .inboxIn { animation: none; } }

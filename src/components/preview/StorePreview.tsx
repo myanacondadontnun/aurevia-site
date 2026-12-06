@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import h from "@/components/home/hero.module.css";
 import HeroWatermark from "@/components/home/HeroWatermark";
 import { Bot, Cards, Tracking, User, WidgetWindow, type CardProduct } from "@/components/home/Widget";
-import { WhatsAppChat, type ThreadMessage } from "@/components/home/ChannelThreads";
+import { InstagramChat, WhatsAppChat, type ThreadMessage } from "@/components/home/ChannelThreads";
 import { CALENDLY_URL } from "@/components/BookDemo";
 import { trackFunnel } from "@/lib/analytics";
 import s from "./preview.module.css";
@@ -530,6 +530,10 @@ function ResultView({ result }: { result: Result }) {
   // The widget plays the on-site moments; WhatsApp gets its own section below, as a separate channel.
   const keys: Scenario["key"][] = result.scenarios.map((x) => x.key).filter((k) => k !== "whatsapp");
   const whatsapp = result.scenarios.find((x) => x.key === "whatsapp");
+  // The same generated conversations, shown on the other channels: product help as Instagram DMs, and the
+  // order question (or the returns one) as a support email.
+  const shopScenario = result.scenarios.find((x) => x.key === "shop");
+  const supportScenario = result.scenarios.find((x) => x.key === "order") || result.scenarios.find((x) => x.key === "returns");
   const [active, setActive] = useState<Scenario["key"]>(keys[0]);
   const [copied, setCopied] = useState(false);
   const name = result.brand.name || result.domain;
@@ -655,6 +659,8 @@ function ResultView({ result }: { result: Result }) {
       <DemoBar id={result.id} domain={result.domain} />
 
       {whatsapp && <WhatsAppSection scenario={whatsapp} name={name} byHandle={byHandle} currency={result.currency} />}
+      {shopScenario && <InstagramSection scenario={shopScenario} name={name} domain={result.domain} byHandle={byHandle} currency={result.currency} />}
+      {supportScenario && <EmailSection scenario={supportScenario} name={name} domain={result.domain} order={result.example_order} />}
 
       <section className={s.night}>
         <div className={s.wrap}>
@@ -718,37 +724,46 @@ function Player({ scenario, steps, name, currency, order }: { scenario: Scenario
   );
 }
 
-/** The WhatsApp follow-up as its own section: what it is on the left, the chat as the shopper sees it on
- *  the right. Plays once when scrolled into view, with a Replay button. */
-function WhatsAppSection({ scenario, name, byHandle, currency }: { scenario: Scenario; name: string; byHandle: Record<string, Product>; currency: string | null }) {
-  const ref = useRef<HTMLElement>(null);
+/** Plays a thread message by message, starting when the section scrolls into view. Returns how many
+ *  messages to show and a replay function. Reduced motion shows the whole thread at once. */
+function usePlayback(ref: React.RefObject<HTMLElement | null>, length: number, gap = 1700) {
   const [run, setRun] = useState(0);
   const [shown, setShown] = useState(0);
-  const messages = scenario.messages;
-  const product = messages.flatMap((m) => m.products).map((x) => byHandle[x]).find(Boolean);
 
-  // Start the first play when the section comes into view.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setRun((n) => n || 1); io.disconnect(); } }, { threshold: 0.35 });
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [ref]);
 
   useEffect(() => {
     if (!run) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(messages.length); return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(length); return; }
     setShown(0);
-    const timers = messages.map((m, i) => window.setTimeout(() => setShown(i + 1), 500 + i * 1700));
+    const timers = Array.from({ length }, (_, i) => window.setTimeout(() => setShown(i + 1), 500 + i * gap));
     return () => timers.forEach(window.clearTimeout);
-  }, [run, messages]);
+  }, [run, length, gap]);
+
+  return [shown, () => setRun((n) => n + 1)] as const;
+}
+
+/** The WhatsApp follow-up as its own section: what it is on the left, the chat as the shopper sees it on
+ *  the right. The first message carries the checkout button, as the real cart nudge template does. */
+function WhatsAppSection({ scenario, name, byHandle, currency }: { scenario: Scenario; name: string; byHandle: Record<string, Product>; currency: string | null }) {
+  const ref = useRef<HTMLElement>(null);
+  const messages = scenario.messages;
+  const [shown, replay] = usePlayback(ref, messages.length);
+  const product = messages.flatMap((m) => m.products).map((x) => byHandle[x]).find(Boolean);
+  const firstAgent = messages.findIndex((m) => m.from === "agent");
 
   const clock = (i: number) => `10:${String(41 + i).padStart(2, "0")}`;
   const thread: ThreadMessage[] = messages.slice(0, shown).map((m, i) => ({
     from: m.from === "shopper" ? "me" : "them",
     text: m.text,
     time: clock(i),
+    ...(i === firstAgent ? { button: "Complete checkout" } : {}),
   }));
 
   return (
@@ -759,7 +774,8 @@ function WhatsAppSection({ scenario, name, byHandle, currency }: { scenario: Sce
           <h2 className={s.h2} style={{ marginTop: 10 }}>Brings shoppers back on WhatsApp.</h2>
           <p className={s.muted} style={{ marginTop: 14, maxWidth: 460 }}>
             When a shopper who ticked the WhatsApp box leaves something in their cart, Aurevia follows up from
-            your business number, then answers their questions there from the same catalog.
+            your business number with a link straight back to checkout, then answers their questions there from
+            the same catalog.
           </p>
           {product && (
             <div className={s.waProduct}>
@@ -770,9 +786,106 @@ function WhatsAppSection({ scenario, name, byHandle, currency }: { scenario: Sce
           <p className={s.note}>Only shoppers who opted in get a message. The cart here is an example.</p>
         </div>
         <div className={s.waStage}>
-          <button type="button" className={s.replay} onClick={() => setRun((n) => n + 1)}>Replay</button>
+          <button type="button" className={s.replay} onClick={replay}>Replay</button>
           <div className={s.waScreen}>
             <WhatsAppChat business={name} status="Business account" messages={thread} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Instagram DMs: the same product-help conversation the widget plays, as it reads in Instagram. */
+function InstagramSection({ scenario, name, domain, byHandle, currency }: { scenario: Scenario; name: string; domain: string; byHandle: Record<string, Product>; currency: string | null }) {
+  const ref = useRef<HTMLElement>(null);
+  // Agent replies with products become a text bubble followed by a row of product cards.
+  const thread: ThreadMessage[] = scenario.messages.flatMap((m): ThreadMessage[] => {
+    if (m.from === "shopper") return [{ from: "me", text: m.text }];
+    const cards = m.products.map((h) => byHandle[h]).filter(Boolean).slice(0, 2)
+      .map((p) => ({ title: p.title, price: money(p.price, currency), image: p.image }));
+    return cards.length ? [{ from: "them", text: m.text }, { from: "them", cards }] : [{ from: "them", text: m.text }];
+  });
+  const [shown, replay] = usePlayback(ref, thread.length, 1400);
+
+  return (
+    <section ref={ref} className={s.waSection}>
+      <div className={`${s.wrap} ${s.waGrid} ${s.flip}`}>
+        <div>
+          <div className={s.eyebrow}>Instagram</div>
+          <h2 className={s.h2} style={{ marginTop: 10 }}>Answers your Instagram DMs.</h2>
+          <p className={s.muted} style={{ marginTop: 14, maxWidth: 460 }}>
+            Shoppers who message {name} on Instagram get the same help as on your store: questions answered,
+            products picked from your catalog, and a way to buy without leaving the chat.
+          </p>
+          <p className={s.note}>The conversation here is an example built from your products.</p>
+        </div>
+        <div className={s.waStage}>
+          <button type="button" className={s.replay} onClick={replay}>Replay</button>
+          <div className={s.waScreen}>
+            <InstagramChat name={name} handle={domain} messages={thread.slice(0, shown)} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Email support: a shopper's email and the AI's reply in the support inbox, with the attachment it sends. */
+function EmailSection({ scenario, name, domain, order }: { scenario: Scenario; name: string; domain: string; order: Result["example_order"] }) {
+  const ref = useRef<HTMLElement>(null);
+  const ask = scenario.messages.find((m) => m.from === "shopper");
+  const reply = scenario.messages.find((m) => m.from === "agent");
+  const [shown, replay] = usePlayback(ref, 2, 1600);
+  if (!ask || !reply) return null;
+  const isOrder = scenario.key === "order";
+  const subject = isOrder ? "Where is my order?" : "Question about a return";
+  const attachment = isOrder ? (order ? `Order ${order.order_number} summary` : "Order summary") : "Returns policy";
+
+  return (
+    <section ref={ref} className={s.waSection}>
+      <div className={`${s.wrap} ${s.waGrid}`}>
+        <div>
+          <div className={s.eyebrow}>Email support</div>
+          <h2 className={s.h2} style={{ marginTop: 10 }}>Handles the support inbox too.</h2>
+          <p className={s.muted} style={{ marginTop: 14, maxWidth: 460 }}>
+            Emails to your support address get read, the order or policy gets looked up, and the reply goes out
+            from your own address in the same thread. Anything it should not answer becomes a ticket for your team.
+          </p>
+          <p className={s.note}>The shopper and order here are examples. Once installed, it reads your real orders.</p>
+        </div>
+        <div className={s.waStage}>
+          <button type="button" className={s.replay} onClick={replay}>Replay</button>
+          <div className={s.inbox}>
+            <div className={s.inboxHead}>
+              <span>Support inbox · {domain}</span>
+              {shown >= 2 && <span className={s.inboxPill}>Resolved by AI</span>}
+            </div>
+            <div className={s.inboxBody}>
+              <div className={s.inboxSubject}>{subject}</div>
+              {shown >= 1 && (
+                <div className={`${s.inboxMsg} ${s.inboxIn}`}>
+                  <span className={s.inboxAvatar} aria-hidden="true">E</span>
+                  <div><b>Emma Clarke</b><p>{ask.text}</p></div>
+                </div>
+              )}
+              {shown >= 2 && (
+                <>
+                  <div className={s.inboxLater}><span>a moment later</span></div>
+                  <div className={`${s.inboxReply} ${s.inboxIn}`}>
+                    <div className={s.inboxFrom}>
+                      <span className={s.inboxAvatar} aria-hidden="true">{name.charAt(0)}</span>
+                      <b>{name}</b>
+                    </div>
+                    <p>{reply.text}</p>
+                    <span className={s.inboxFile}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
+                      {attachment}
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
