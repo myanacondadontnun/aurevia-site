@@ -6,11 +6,17 @@
 /home / 301
 /home/ / 301
 
+# Old index pages: the static export only leaves a meta-refresh page here, so send a real 301 instead.
+/products /why-aurevia/ 301
+/products/ /why-aurevia/ 301
+/channels /channels/store/ 301
+/channels/ /channels/store/ 301
+
 # Retired product pages (capabilities that never shipped) and the old docs page.
-/products/multilingual /products/ 301
-/products/multilingual/* /products/ 301
-/products/api /products/ 301
-/products/api/* /products/ 301
+/products/multilingual /why-aurevia/ 301
+/products/multilingual/* /why-aurevia/ 301
+/products/api /why-aurevia/ 301
+/products/api/* /why-aurevia/ 301
 /resources/docs /help/ 301
 /resources/docs/* /help/ 301
 

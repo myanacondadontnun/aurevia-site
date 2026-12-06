@@ -5,7 +5,7 @@ export const aiAgentsForShopifyPost: BlogPost = {
   title: "From Chat Replies to Checkout Actions",
   seoTitle: "AI Agents for Shopify Stores: A Practical Guide",
   metaDescription:
-    "AI agents are moving from simple chat replies to action-taking ecommerce assistants. Learn what Shopify stores need from AI sales agents, from product discovery to checkout.",
+    "AI agents are moving from chat replies to taking actions. What Shopify stores need from an AI sales agent, from product discovery to checkout.",
   category: "AI & Chatbots",
   tags: [
     "AI agents for Shopify stores",

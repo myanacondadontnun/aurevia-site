@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "Dashboards, portals, marketplaces and booking systems: production web applications built around how your business actually runs, not a rebuilt spreadsheet.",
   alternates: { canonical: "https://aurevia.io/pixel-and-code/web-app-development/" },
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     type: "website",
     title: "Web Application Development | Pixel & Code",
     description: "Dashboards, portals, marketplaces and booking systems: production web applications built around your business.",

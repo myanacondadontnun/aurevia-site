@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/solutions/beauty" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/solutions/beauty/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/solutions/beauty/" },
 };
 
 

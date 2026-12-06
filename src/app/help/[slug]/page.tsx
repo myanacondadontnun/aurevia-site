@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = getHelpArticle(slug);
   if (!article) return {};
   return {
-    title: `${article.title} | Aurevia Documentation`,
+    title: `${article.title} | Aurevia Docs`,
     description: article.summary,
     alternates: { canonical: `/help/${article.slug}` },
   };

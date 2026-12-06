@@ -4,7 +4,7 @@ import ChannelPrinciples from "@/components/channels/ChannelPrinciples";
 import { CommentModerationDemo, ShopChatDemo } from "@/components/RecoveryDemos";
 import { getReview } from "@/lib/reviews";
 
-const title = "Instagram for Shopify: DMs, Story Replies and Comments | Aurevia";
+const title = "Instagram for Shopify: DMs, Stories and Comments | Aurevia";
 const desc =
   "Aurevia answers Instagram DMs, turns story replies into a cart and a checkout link, replies to comments automatically and hides spam and abusive ones.";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/channels/instagram" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/channels/instagram/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/channels/instagram/" },
 };
 
 export default function InstagramChannelPage() {

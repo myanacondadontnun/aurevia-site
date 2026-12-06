@@ -1,7 +1,7 @@
 import { Star } from "lucide-react";
 import { SHOPIFY_LISTING_URL, SHOPIFY_RATING, SHOPIFY_REVIEW_COUNT } from "@/lib/reviews";
 
-/** "★ 5.0 on Shopify · 8 reviews", linking to the listing. */
+/** "★ 5.0 on Shopify · 16 reviews", linking to the listing. */
 export default function TrustStrip({ className = "", align = "start" }: { className?: string; align?: "start" | "center" }) {
   return (
     <a

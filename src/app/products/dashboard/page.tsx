@@ -5,13 +5,13 @@ import { getReview } from "@/lib/reviews";
 
 const title = "Dashboard & Ask Aurevia Copilot | Aurevia";
 const desc =
-  "One place to see your store's conversations, the sales they led to and how the agent is doing. AI analytics for Shopify, with only the charts you'll actually use.";
+  "See your store's conversations, the sales they led to and how the agent is doing, in one place. AI analytics for Shopify, only the charts you'll use.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/products/dashboard" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/products/dashboard/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/products/dashboard/" },
 };
 
 export default function DashboardPage() {

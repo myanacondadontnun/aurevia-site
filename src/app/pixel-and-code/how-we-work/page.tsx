@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "From discovery to launch and beyond: the six-stage process Pixel & Code uses to ship AI apps, job boards, and custom software.",
   alternates: { canonical: "https://aurevia.io/pixel-and-code/how-we-work/" },
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     type: "website",
     title: "How We Work | Pixel & Code",
     description: "The six-stage process behind every Pixel & Code build: discovery, design, architecture, weekly builds, launch, and growth.",

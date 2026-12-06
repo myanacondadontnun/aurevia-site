@@ -242,8 +242,7 @@ export default function Navbar() {
                   Platform
                   <ChevronDown aria-hidden="true" />
                 </button>
-                {openDropdown === "platform" && (
-                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3" role="menu" aria-label="Platform menu">
+                  <div hidden={openDropdown !== "platform"} className="absolute left-1/2 -translate-x-1/2 top-full pt-3" role="menu" aria-label="Platform menu">
                     <div className="nav-panel nav-menu nav-platform">
                       <div className="nav-platform-main">
                         <div className="nav-platform-list">
@@ -277,7 +276,7 @@ export default function Navbar() {
                         <span className="nav-promo-cta">
                           Start free trial <ArrowRight aria-hidden="true" />
                         </span>
-                        <img src="/images/app/dashboard-desktop.webp" alt="" className="nav-promo-shot" />
+                        <img loading="lazy" src="/images/app/dashboard-desktop.webp" alt="" className="nav-promo-shot" />
                       </a>
 
                       <div className="nav-platform-strip">
@@ -292,7 +291,6 @@ export default function Navbar() {
                       </div>
                     </div>
                   </div>
-                )}
               </div>
 
               {/* Channels with dropdown: each channel has its own page */}
@@ -313,8 +311,7 @@ export default function Navbar() {
                   Channels
                   <ChevronDown aria-hidden="true" />
                 </button>
-                {openDropdown === "channels" && (
-                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3" role="menu" aria-label="Channels menu">
+                  <div hidden={openDropdown !== "channels"} className="absolute left-1/2 -translate-x-1/2 top-full pt-3" role="menu" aria-label="Channels menu">
                     <div className="nav-panel nav-menu nav-channels">
                       <div className="nav-channels-list">
                         {CHANNELS.map((ch) => (
@@ -356,7 +353,6 @@ export default function Navbar() {
                       </Link>
                     </div>
                   </div>
-                )}
               </div>
 
               {/* Solutions with dropdown */}
@@ -377,8 +373,7 @@ export default function Navbar() {
                   Solutions
                   <ChevronDown aria-hidden="true" />
                 </button>
-                {openDropdown === "solutions" && (
-                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3" role="menu" aria-label="Solutions menu">
+                  <div hidden={openDropdown !== "solutions"} className="absolute left-1/2 -translate-x-1/2 top-full pt-3" role="menu" aria-label="Solutions menu">
                     <div className="nav-panel nav-menu nav-solutions">
                       <div className="nav-solutions-col">
                         <p className="nav-menu-head">By goal</p>
@@ -395,7 +390,7 @@ export default function Navbar() {
                         <p className="nav-menu-head">By industry</p>
                         {solutionsByIndustry.map((item) => (
                           <Link key={item.label} href={item.href} role="menuitem" className="nav-item nav-industry">
-                            <img src={item.img} alt="" className="nav-industry-img" />
+                            <img loading="lazy" src={item.img} alt="" className="nav-industry-img" />
                             <span className="nav-channel-text">
                               <span className="nav-item-title">{item.label}</span>
                               <span className="nav-item-desc">{item.desc}</span>
@@ -413,7 +408,6 @@ export default function Navbar() {
                       </div>
                     </div>
                   </div>
-                )}
               </div>
 
               {/* Resources with dropdown */}
@@ -434,8 +428,7 @@ export default function Navbar() {
                   Resources
                   <ChevronDown aria-hidden="true" />
                 </button>
-                {openDropdown === "resources" && (
-                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3" role="menu" aria-label="Resources menu">
+                  <div hidden={openDropdown !== "resources"} className="absolute left-1/2 -translate-x-1/2 top-full pt-3" role="menu" aria-label="Resources menu">
                     <div className="nav-panel nav-menu nav-resources">
                       <div className="nav-resources-list">
                         {resourcesItems.map(({ label, href, desc }) => (
@@ -467,7 +460,6 @@ export default function Navbar() {
                       </Link>
                     </div>
                   </div>
-                )}
               </div>
 
               {navigationLinks.map((item) => (

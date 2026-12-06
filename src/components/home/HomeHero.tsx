@@ -3,7 +3,6 @@
 import { ArrowRight, Star } from "lucide-react";
 import { SHOPIFY_LISTING_URL, SHOPIFY_RATING, SHOPIFY_REVIEW_COUNT } from "@/lib/reviews";
 import { trackButtonClick } from "@/lib/analytics";
-import { SHOPIFY_APP_URL } from "@/lib/utils";
 import h from "./hero.module.css";
 import HeroChannels from "./HeroChannels";
 import HeroWatermark from "./HeroWatermark";
@@ -53,14 +52,8 @@ export default function HomeHero() {
           </p>
 
           <div className={`${h.ctas} ${h.fade}`} style={{ animationDelay: "230ms" }}>
-            <a
-              href={SHOPIFY_APP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackButtonClick("Start free trial", "hero_section")}
-              className={h.primary}
-            >
-              Start free trial
+            <a href="/preview/" onClick={() => trackButtonClick("Preview your store", "hero_section")} className={h.primary}>
+              Preview your store
               <ArrowRight aria-hidden="true" />
             </a>
             <a href="/book-demo/" onClick={() => trackButtonClick("Book a demo", "hero_section")} className={h.secondary}>

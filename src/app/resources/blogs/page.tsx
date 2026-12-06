@@ -7,13 +7,13 @@ import { breadcrumbJsonLd } from "@/lib/schema";
 import b from "@/components/blog/blog.module.css";
 
 export const metadata: Metadata = {
-  title: "Blog | Aurevia Resources",
+  title: "Shopify Growth and AI Sales Blog | Aurevia",
   description:
     "Research-backed guides on AI sales, Shopify optimisation, checkout abandonment, and e-commerce growth strategies.",
   alternates: {
     canonical: "/resources/blogs",
   },
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     title: "Blog | Aurevia",
     description:
       "Research-backed guides on AI sales, Shopify optimisation, and e-commerce growth.",

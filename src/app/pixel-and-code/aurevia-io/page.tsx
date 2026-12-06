@@ -9,7 +9,7 @@ import { breadcrumbJsonLd } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Aurevia: Shopify AI Sales Agent | Pixel & Code",
   description:
-    "How Pixel & Code built Aurevia, a Django-powered AI sales and support agent for Shopify merchants, over a year-long engagement, from cart recovery to live takeover and a merchant copilot.",
+    "How Pixel & Code built Aurevia, a Django AI sales and support agent for Shopify, over a year: cart recovery, live takeover and a merchant copilot.",
   alternates: { canonical: "https://aurevia.io/pixel-and-code/aurevia-io/" },
   openGraph: {
     type: "article",

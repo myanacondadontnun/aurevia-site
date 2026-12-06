@@ -761,7 +761,7 @@ export const blogPosts: BlogPost[] = [
     title: "You're Making Decisions in the Dark",
     seoTitle: "Ecommerce Funnel Analytics for Shopify: Stop Guessing",
     metaDescription:
-      "Build a Shopify analytics system that reveals drop-offs, intent, and ROI using funnel reports, server-side tracking, and conversation analytics you can act on.",
+      "Build a Shopify analytics system that shows drop-offs, intent and ROI using funnel reports, server-side tracking and conversation analytics.",
     category: "Analytics & Data",
     tags: [
       "Shopify analytics funnel",
@@ -1330,9 +1330,9 @@ export const blogPosts: BlogPost[] = [
     title:
       "E‑Commerce in 2026: The Rise of the AI Shopping Assistant and the End of Traditional Search",
     seoTitle:
-      "E‑Commerce in 2026: AI Shopping Assistants vs Traditional Search",
+      "AI Shopping Assistants vs Search in 2026",
     metaDescription:
-      "Why AI shopping assistants are replacing keyword search in 2026: Amazon AI (Rufus, COSMO), Claude for catalogue intelligence, conversion and cart recovery, and how purpose-built platforms compete.",
+      "Why AI shopping assistants are replacing keyword search in 2026, from Amazon Rufus to catalogue-aware agents, and what it means for conversion.",
     category: "AI & Chatbots",
     tags: [
       "AI shopping assistant",

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "Technical delivery for agencies that need more than a marketing website: SaaS applications, internal platforms, and AI integrations, white-label or disclosed.",
   alternates: { canonical: "https://aurevia.io/pixel-and-code/development-partners/" },
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     type: "website",
     title: "Technical Delivery Partner for Agencies | Pixel & Code",
     description: "Technical delivery for agencies that need more than a marketing website, white-label or disclosed.",

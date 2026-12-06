@@ -13,13 +13,13 @@ import p from "@/components/partners/partners.module.css";
 
 const title = "Partner Program for Shopify Agencies & Referrers | Aurevia";
 const desc =
-  "Partner with Aurevia, the AI sales agent for Shopify. Agency partners earn up to 30% recurring commission on client stores; referral partners earn 20% for 18 months.";
+  "Partner with Aurevia, the AI sales agent for Shopify. Agencies earn up to 30% recurring commission on client stores; referrers earn 20% for 18 months.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/partners" },
-  openGraph: { title, description: desc, type: "website", url: "https://aurevia.io/partners/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "website", url: "https://aurevia.io/partners/" },
 };
 
 const steps = [

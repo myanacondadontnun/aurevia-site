@@ -6,13 +6,13 @@ import { FeatureChatDemo, type ChatStep } from "@/components/FeatureDemo";
 
 const title = "Aurevia for Shopify | AI Sales Agent Made for Shopify";
 const desc =
-  "A 5-minute install from the Shopify App Store. Product sync, a chat that knows the cart, and checkout actions that work with your store as it is. An AI sales agent made for Shopify.";
+  "A 5-minute install from the Shopify App Store. Product sync, a chat that knows the cart, and checkout actions that work with your store as it is.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/products/shopify" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/products/shopify/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/products/shopify/" },
 };
 
 const demoScript: ChatStep[] = [

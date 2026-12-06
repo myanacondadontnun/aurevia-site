@@ -6,13 +6,13 @@ import { FeatureChatDemo, type ChatStep } from "@/components/FeatureDemo";
 
 const title = "AI Automated Responses for Shopify | Aurevia";
 const desc =
-  "Answers pre-sales, shipping and returns questions 24/7, using your own catalogue and policies. Fewer tickets, and shoppers stay on their way to checkout. Made for Shopify stores.";
+  "Answers pre-sales, shipping and returns questions 24/7 from your own catalogue and policies. Fewer tickets, and shoppers keep moving to checkout.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/products/automated-responses" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/products/automated-responses/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/products/automated-responses/" },
 };
 
 const demoScript: ChatStep[] = [

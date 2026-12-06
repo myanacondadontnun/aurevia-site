@@ -8,7 +8,7 @@ import { breadcrumbJsonLd } from "@/lib/schema";
 import d from "@/components/help/docs.module.css";
 
 export const metadata: Metadata = {
-  title: "Documentation | Aurevia",
+  title: "Aurevia Docs: Setup and How-To Guides",
   description: "Setup and how-to guides for Aurevia: install the widget, train the AI, take over chats, cart recovery, channels, team and billing.",
   alternates: { canonical: "/help" },
 };

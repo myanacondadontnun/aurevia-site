@@ -1,0 +1,79 @@
+/* Floating preview bar: one night-glass pill, a white primary and a quiet outline secondary. Colours come from
+   the --au-* tokens only. */
+.bar {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 26px;
+  border-radius: var(--au-r-pill);
+  background: rgb(16 32 28 / 0.86);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 0 0 1px var(--au-on-night-rule), 0 24px 48px -20px rgb(16 32 28 / 0.55);
+  font-family: var(--au-body);
+  color: var(--au-on-night);
+  transform: translate(-50%, calc(100% + 40px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+.shown {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-right: 10px;
+  white-space: nowrap;
+}
+.title { font-size: 1rem; font-weight: 600; line-height: 1.2; }
+.sub { font-size: 0.8125rem; color: var(--au-on-night-2); line-height: 1.2; }
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: var(--au-r-pill);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.primary { background: var(--au-white); color: var(--au-ink); }
+.primary:hover { background: var(--au-paper); }
+.secondary { border: 1px solid rgb(255 255 255 / 0.28); color: var(--au-on-night); }
+.secondary:hover { border-color: rgb(255 255 255 / 0.5); background: rgb(255 255 255 / 0.06); }
+.secondary svg { width: 18px; height: 18px; }
+.primary:focus-visible,
+.secondary:focus-visible { outline: 2px solid var(--au-white); outline-offset: 3px; }
+
+/* Phones: drop the label, left-align, and keep clear of the chat launcher (60px + 20px gutter) on the right. */
+@media (max-width: 767px) {
+  .bar {
+    left: 16px;
+    right: 92px;
+    padding: 6px;
+    transform: translateY(calc(100% + 40px));
+  }
+  .shown { transform: none; }
+  .copy { display: none; }
+  .primary { flex: 1; min-height: 44px; padding: 0 16px; }
+  .secondary { min-height: 44px; width: 44px; padding: 0; }
+  .secondaryLabel { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar { transition: opacity 160ms ease; }
+}

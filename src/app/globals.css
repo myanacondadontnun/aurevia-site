@@ -3328,6 +3328,21 @@
 .ft-link { font-size: 0.9375rem; font-weight: 500; color: var(--au-ink-2); white-space: nowrap; transition: color var(--au-dur-hover) var(--au-ease); }
 .ft-link:hover { color: var(--au-ink); }
 
+/* For AI assistants row: the Shopify badge and four assistant marks, quiet ink icons on the paper. Sits under
+   the link row, which already draws the rule above it. */
+.ft-ai { display: flex; flex-wrap: wrap; gap: 28px 64px; padding: 28px 0; border-bottom: 1px solid var(--au-rule); }
+.ft-ai-group { display: grid; gap: 14px; justify-items: start; }
+.ft-ai-label { font-size: 0.9375rem; font-weight: 500; color: var(--au-ink-2); }
+a.ft-ai-label { transition: color var(--au-dur-hover) var(--au-ease); }
+a.ft-ai-label:hover { color: var(--au-ink); }
+.ft-ai-badge img { display: block; height: 44px; width: auto; }
+.ft-ai-icons { display: flex; align-items: center; gap: 22px; min-height: 44px; }
+.ft-ai-icon { display: inline-flex; color: var(--au-ink); opacity: 0.86; transition: opacity var(--au-dur-hover) var(--au-ease); }
+.ft-ai-icon:hover { opacity: 1; }
+.ft-ai-icon svg { width: 30px; height: 30px; }
+.ft-ai a:focus-visible { outline: 2px solid var(--au-green); outline-offset: 3px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { a.ft-ai-label, .ft-ai-icon { transition: none; } }
+
 .ft-base {
   display: flex;
   flex-direction: column;

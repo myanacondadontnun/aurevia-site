@@ -24,7 +24,7 @@ export function getBlogPostJsonLd(post: BlogPost) {
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/images/twitter_card.png`,
+        url: `${SITE_URL}/opengraph-image.png`,
       },
     },
     mainEntityOfPage: {

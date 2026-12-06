@@ -16,13 +16,13 @@ import w from "@/components/why/why.module.css";
 
 const title = "Why Aurevia | An AI Sales Agent, Not Another Chatbot";
 const description =
-  "Most chatbots answer questions. Aurevia sells: it asks what the shopper needs, recommends from your live Shopify catalogue, builds the cart in the chat and follows up when they leave.";
+  "Most chatbots answer questions. Aurevia sells: it asks what shoppers need, recommends from your live catalogue, builds the cart and follows up.";
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/why-aurevia" },
-  openGraph: { title, description, type: "website", url: "https://aurevia.io/why-aurevia/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description, type: "website", url: "https://aurevia.io/why-aurevia/" },
 };
 
 /* What a typical FAQ bot and a typical general-purpose AI chatbot do at each moment of a sale, against Aurevia.

@@ -39,6 +39,8 @@
 
     var STORAGE_SESSION = 'aurevia_site_session_id';
     var STORAGE_HISTORY = 'aurevia_site_history';
+    var STORAGE_NUDGE = 'aurevia_site_nudge_seen';
+    var NUDGE_DELAY_MS = 5000;
     var MAX_STORED_TURNS = 40;
 
     /* ------------------------------------------------------------------ utils */
@@ -144,9 +146,9 @@
         '#aurevia-site-bubble {\n' +
         '  position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px));\n' +
         '  right: calc(20px + env(safe-area-inset-right, 0px));\n' +
-        '  height: 52px; max-width: min(280px, calc(100vw - 40px));\n' +
-        '  border-radius: 999px; padding: 0 20px 0 7px;\n' +
-        '  display: inline-flex; align-items: center; gap: 6px;\n' +
+        '  width: 60px; height: 60px; padding: 0;\n' +
+        '  border-radius: 999px;\n' +
+        '  display: inline-flex; align-items: center; justify-content: center;\n' +
         '  background-color: #FFFFFF;\n' +
         '  background-image: linear-gradient(135deg, #FFFFFF 0%, #FFFFFF 80%, #DFFBF0 100%);\n' +
         '  border: none; cursor: pointer; z-index: 2147483000;\n' +
@@ -165,8 +167,25 @@
         '}\n' +
         '@keyframes aureviaSiteBubblePulse { 0%,100% { transform: scale(0.85); opacity: 0; } 35% { opacity: 0.6; } 70% { transform: scale(1.65); opacity: 0; } }\n' +
         /* Icon sits on its own white disc, same as the Shopify widget's labelled pill launcher */
-        '.aurevia-site-bubble-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; background: #FFFFFF; border: 1px solid rgba(15,15,15,0.06); box-shadow: 0 2px 4px rgba(15,15,15,0.08), 0 6px 12px rgba(15,15,15,0.10); }\n' +
-        '.aurevia-site-bubble-label { font-size: 12.5px; font-weight: 300; color: rgba(45,55,55,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; font-family: inherit; }\n' +
+        '.aurevia-site-bubble-icon { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; background: #FFFFFF; border: 1px solid rgba(15,15,15,0.06); box-shadow: 0 2px 4px rgba(15,15,15,0.08), 0 6px 12px rgba(15,15,15,0.10); }\n' +
+
+        /* First-visit nudge: a small card above the launcher, shown once per visitor */
+        '#aurevia-site-nudge {\n' +
+        '  position: fixed; right: calc(20px + env(safe-area-inset-right, 0px));\n' +
+        '  bottom: calc(94px + env(safe-area-inset-bottom, 0px));\n' +
+        '  width: min(272px, calc(100vw - 40px)); padding: 14px 38px 14px 16px;\n' +
+        '  background: #FFFFFF; border-radius: 16px 16px 4px 16px; cursor: pointer; z-index: 2147483000;\n' +
+        '  box-shadow: 0 0 0 1px rgba(15,15,15,0.06), 0 12px 32px rgba(15,15,15,0.14);\n' +
+        "  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: left;\n" +
+        '  opacity: 0; transform: translateY(8px) scale(0.98); transform-origin: bottom right;\n' +
+        '  transition: opacity 260ms var(--aurevia-ease-out), transform 320ms var(--aurevia-ease-out);\n' +
+        '}\n' +
+        '#aurevia-site-nudge.aurevia-nudge-in { opacity: 1; transform: none; }\n' +
+        '.aurevia-site-nudge-title { display: block; font-size: 14px; font-weight: 600; color: #17201E; line-height: 1.3; }\n' +
+        '.aurevia-site-nudge-text { display: block; margin-top: 3px; font-size: 13px; color: rgba(23,32,30,0.68); line-height: 1.4; }\n' +
+        '.aurevia-site-nudge-close { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: rgba(23,32,30,0.46); cursor: pointer; font-size: 16px; line-height: 1; }\n' +
+        '.aurevia-site-nudge-close:hover { background: rgba(23,32,30,0.06); color: #17201E; }\n' +
+        '@media (prefers-reduced-motion: reduce) { #aurevia-site-nudge { transition: opacity 160ms linear; transform: none; } }\n' +
 
         /* Two-layer mark: spinning/breathing outer ring, static glyph */
         '.aurevia-site-mark { position: relative; display: inline-block; flex-shrink: 0; }\n' +
@@ -376,8 +395,7 @@
         bubble.type = 'button';
         bubble.setAttribute('aria-label', 'Open Aurevia chat');
         bubble.innerHTML =
-            '<span class="aurevia-site-bubble-icon">' + this.markHtml(26, true) + '</span>' +
-            '<span class="aurevia-site-bubble-label">Ask Aurevia anything…</span>';
+            '<span class="aurevia-site-bubble-icon">' + this.markHtml(36, true) + '</span>';
         document.body.appendChild(bubble);
         this.bubble = bubble;
 
@@ -423,6 +441,7 @@
 
         var self = this;
         bubble.addEventListener('click', function () { self.open(); });
+        this.scheduleNudge();
         panel.querySelector('#aurevia-site-minimize').addEventListener('click', function () { self.close(); });
         panel.querySelector('#aurevia-site-new-chat').addEventListener('click', function () { self.resetSession(); });
         this.sendBtn.addEventListener('click', function () { self.sendMessage(); });
@@ -434,7 +453,54 @@
         });
     };
 
+    // Once per visitor: if they have never chatted and never seen it, show a small card above the launcher
+    // after a short delay. Clicking it opens the chat; the close button or opening the chat dismisses it for good.
+    AureviaSiteWidget.prototype.scheduleNudge = function () {
+        var self = this;
+        try {
+            if (localStorage.getItem(STORAGE_NUDGE) || this.history.length) return;
+        } catch (e) { return; }
+        this.nudgeTimer = setTimeout(function () { self.showNudge(); }, NUDGE_DELAY_MS);
+    };
+
+    AureviaSiteWidget.prototype.showNudge = function () {
+        if (this.isOpen || this.nudge) return;
+        try { localStorage.setItem(STORAGE_NUDGE, '1'); } catch (e) { /* storage blocked: it just shows again next visit */ }
+        var self = this;
+        var nudge = document.createElement('div');
+        nudge.id = 'aurevia-site-nudge';
+        nudge.setAttribute('role', 'button');
+        nudge.setAttribute('tabindex', '0');
+        nudge.setAttribute('aria-label', 'Open Aurevia chat');
+        nudge.innerHTML =
+            '<span class="aurevia-site-nudge-title">Questions about Aurevia?</span>' +
+            '<span class="aurevia-site-nudge-text">Ask about pricing, setup or how it would work on your store.</span>' +
+            '<button type="button" class="aurevia-site-nudge-close" aria-label="Dismiss">&times;</button>';
+        nudge.addEventListener('click', function (e) {
+            if (e.target.closest('.aurevia-site-nudge-close')) { self.hideNudge(); return; }
+            self.open();
+        });
+        nudge.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); self.open(); }
+            if (e.key === 'Escape') self.hideNudge();
+        });
+        document.body.appendChild(nudge);
+        this.nudge = nudge;
+        requestAnimationFrame(function () { nudge.classList.add('aurevia-nudge-in'); });
+    };
+
+    AureviaSiteWidget.prototype.hideNudge = function () {
+        clearTimeout(this.nudgeTimer);
+        try { localStorage.setItem(STORAGE_NUDGE, '1'); } catch (e) { /* ignore */ }
+        if (!this.nudge) return;
+        var nudge = this.nudge;
+        this.nudge = null;
+        nudge.classList.remove('aurevia-nudge-in');
+        setTimeout(function () { nudge.remove(); }, 280);
+    };
+
     AureviaSiteWidget.prototype.open = function () {
+        this.hideNudge();
         this.isOpen = true;
         this.bubble.classList.add('aurevia-hidden');
         this.panel.classList.add('aurevia-open');

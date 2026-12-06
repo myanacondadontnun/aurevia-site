@@ -4,13 +4,13 @@ import { getReview } from "@/lib/reviews";
 
 const title = "AI Sales Chat for Small Shopify Stores | Aurevia";
 const desc =
-  "One lean tool: consultative sales, support, and setup in a single day. For founders and small teams who can't staff a shop floor around the clock: Shopify AI that sells.";
+  "One lean tool for consultative sales and support, set up in a day. For founders and small teams who can't staff a shop floor around the clock.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/solutions/small-business" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/solutions/small-business/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/solutions/small-business/" },
 };
 
 export default function SmallBusinessPage() {

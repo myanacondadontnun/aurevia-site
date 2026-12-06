@@ -4,9 +4,9 @@ export const shopifyCustomerPsychologyPost: BlogPost = {
   slug: "shopify-customer-psychology-guide",
   title: "Help Shoppers Buy With Confidence, Not Pressure",
   seoTitle:
-    "Shopify Customer Psychology Guide: Upsells, Cross-Sells, Discounts and AOV Growth",
+    "Shopify Customer Psychology: Upsells, Bundles and AOV",
   metaDescription:
-    "A practical guide for Shopify merchants on using customer psychology, upsells, cross-sells, bundles, discounts, free shipping thresholds, reviews and personalisation to increase conversions and average order value.",
+    "Use customer psychology on Shopify: upsells, cross-sells, bundles, free shipping thresholds, reviews and personalisation to lift conversion and AOV.",
   category: "Revenue & Growth",
   tags: [
     "Shopify customer psychology",

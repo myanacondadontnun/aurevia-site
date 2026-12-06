@@ -22,9 +22,9 @@ import { breadcrumbJsonLd } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title:
-    "Review My Shopify Store: Free Professional Store Audit | Aurevia",
+    "Review My Shopify Store: Free Store Audit | Aurevia",
   description:
-    "Get a free, professional Shopify store review. We audit your UI/UX, trust signals, checkout flow, and conversion psychology, the same analysis CRO agencies charge $1,200+ for.",
+    "A free, professional Shopify store review: UI/UX, trust signals, checkout flow and conversion psychology, the analysis CRO agencies charge $1,200+ for.",
   keywords: [
     "review my shopify",
     "shopify store review",
@@ -50,9 +50,9 @@ export const metadata: Metadata = {
     siteName: "Aurevia.io",
     images: [
       {
-        url: "/images/twitter_card.png",
+        url: "/opengraph-image.png",
         width: 1200,
-        height: 600,
+        height: 630,
         alt: "Free Shopify Store Audit by Aurevia",
       },
     ],
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
       "Review My Shopify Store: Free Professional Audit | Aurevia",
     description:
       "Get a free professional Shopify store review. UI/UX, trust signals, checkout flow, and a custom action plan, no agency price tag.",
-    images: ["/images/twitter_card.png"],
+    images: ["/opengraph-image.png"],
   },
 };
 

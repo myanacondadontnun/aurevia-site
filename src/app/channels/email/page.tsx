@@ -3,7 +3,7 @@ import FeatureSubpageLayout from "@/components/FeatureSubpageLayout";
 import { EmailReplyDemo, InboxRecoveryDemo } from "@/components/RecoveryDemos";
 import { getReview } from "@/lib/reviews";
 
-const title = "Email for Shopify: Cart Recovery, Answers and Checkout Links | Aurevia";
+const title = "Shopify Email: Cart Recovery and Checkout Links | Aurevia";
 const desc =
   "Aurevia emails shoppers who left a cart, answers their replies in the same thread with a checkout link ready, and handles support email in one inbox.";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/channels/email" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/channels/email/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/channels/email/" },
 };
 
 export default function EmailChannelPage() {

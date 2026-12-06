@@ -7,13 +7,13 @@ import JsonLd from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "About | Pixel & Code",
+  title: "About the Studio | Pixel & Code",
   description:
     "Pixel & Code is a small product studio: the people who scope your project are the same people who design and build it.",
   alternates: { canonical: "https://aurevia.io/pixel-and-code/about/" },
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     type: "website",
-    title: "About | Pixel & Code",
+    title: "About the Studio | Pixel & Code",
     description: "A small studio that designs, builds, and ships every product itself: no handoffs between agencies.",
   },
 };

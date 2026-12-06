@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/book-demo" },
-  openGraph: { title, description: desc, url: "https://aurevia.io/book-demo/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, url: "https://aurevia.io/book-demo/" },
 };
 
 export default function BookDemoPage() {

@@ -18,9 +18,9 @@ import FoundersCall from "./_components/FoundersCall";
 // other CTA points at the brief form (#contact) or at that section (#book).
 
 export const metadata: Metadata = {
-  title: "Pixel & Code | Shopify brand building: identity, product design and custom storefronts",
+  title: "Pixel & Code | Shopify Brand Building and Custom Storefronts",
   description:
-    "Pixel & Code builds Shopify brands from scratch: logo, colour, packaging and product design, and a custom storefront that isn't a recycled theme. We also build websites, web apps and AI automations. First launch in about six weeks.",
+    "Pixel & Code builds Shopify brands from scratch: logo, packaging, product design and a custom storefront, plus web apps and AI automation.",
   alternates: { canonical: "https://aurevia.io/pixel-and-code/" },
 };
 

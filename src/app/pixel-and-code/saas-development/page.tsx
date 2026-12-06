@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "Turn a validated idea into a production-ready SaaS product: discovery, UX, development, billing, and launch. Built by the team behind Aurevia.",
   alternates: { canonical: "https://aurevia.io/pixel-and-code/saas-development/" },
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     type: "website",
     title: "SaaS Product Development for Founders | Pixel & Code",
     description: "Turn a validated idea into a production-ready SaaS product. Built by the team behind Aurevia.",

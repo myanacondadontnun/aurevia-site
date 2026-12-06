@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   title: "Solutions | Aurevia - Shopify AI Sales Co-Pilot",
   description:
     "Industry playbooks, conversion and support use cases, and plans for every business size: Shopify AI that sells, deflects tickets and proves ROI.",
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     title: "Solutions | Aurevia - Shopify AI Sales Co-Pilot",
     description: "Ecommerce AI for fashion, beauty, fitness, and more. Match your ICP in minutes.",
     type: "website",

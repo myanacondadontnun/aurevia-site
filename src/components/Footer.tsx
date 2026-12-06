@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import CookieSettingsLink from "@/components/consent/CookieSettingsLink";
+import AskAiLinks from "@/components/AskAiLinks";
+import { SHOPIFY_LISTING_URL } from "@/lib/reviews";
 import { FacebookMark, InstagramMark, LinkedInMark } from "@/components/BrandLogos";
 
 /**
@@ -57,6 +59,21 @@ export default function Footer() {
             </a>
           ))}
         </nav>
+
+        {/* For AI assistants: the official Shopify badge (unaltered, per Shopify's badge rules) and one-click
+            "ask an assistant about Aurevia" links that point the model at /llm-info and llms.txt. */}
+        <div className="ft-ai">
+          <div className="ft-ai-group">
+            <a href="/llm-info/" className="ft-ai-label">For AI assistants</a>
+            <a href={SHOPIFY_LISTING_URL} target="_blank" rel="noopener noreferrer" className="ft-ai-badge">
+              <img src="/images/badge-shopify-app-store-dark.svg" alt="Available on the Shopify App Store" width={166} height={44} />
+            </a>
+          </div>
+          <div className="ft-ai-group">
+            <span className="ft-ai-label">Ask AI about Aurevia</span>
+            <AskAiLinks className="ft-ai-icons" />
+          </div>
+        </div>
 
         <div className="ft-base">
           {/* Company number and registered office: required by platform reviewers (Meta access verification asks

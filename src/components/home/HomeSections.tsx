@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRight, Building2, Check, Lock, Plus, ServerCog, ShieldCheck, Star, UserX } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
-import { faqJsonLd } from "@/lib/schema";
+import { faqJsonLd, softwareApplicationJsonLd } from "@/lib/schema";
 import { reviews, SHOPIFY_LISTING_URL, SHOPIFY_RATING, SHOPIFY_REVIEW_COUNT } from "@/lib/reviews";
 import { SHOPIFY_APP_URL } from "@/lib/utils";
 import { sitePhoto } from "@/lib/sitePhoto";
@@ -406,6 +406,7 @@ export function HomeFAQ() {
   return (
     <section className="bg-[var(--au-white)] py-[var(--au-section-y)] px-4 sm:px-6">
       <JsonLd data={faqJsonLd(FAQS)} />
+      <JsonLd data={softwareApplicationJsonLd} />
       <div className="container mx-auto max-w-6xl grid gap-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
         <div>
           <SectionHead title="Questions merchants ask us" />

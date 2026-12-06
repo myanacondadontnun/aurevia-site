@@ -6,7 +6,7 @@ import { ArrowRight, Check, Minus, Star } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import { faqJsonLd } from "@/lib/schema";
+import { faqJsonLd, softwareApplicationJsonLd } from "@/lib/schema";
 import { reviews, SHOPIFY_LISTING_URL, SHOPIFY_RATING, SHOPIFY_REVIEW_COUNT } from "@/lib/reviews";
 import { SHOPIFY_APP_URL } from "@/lib/utils";
 import CustomerLogos from "@/components/CustomerLogos";
@@ -358,6 +358,7 @@ export default function PricingPage() {
 
         <section className={p.faqSection}>
           <JsonLd data={faqJsonLd(FAQS.map((f) => ({ question: f.q, answer: f.a })))} />
+          <JsonLd data={softwareApplicationJsonLd} />
           <div className={`container mx-auto max-w-6xl px-4 sm:px-6 ${p.faqGrid}`}>
             <div>
               <h2 className={p.h2}>Pricing questions</h2>

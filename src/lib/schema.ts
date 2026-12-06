@@ -1,3 +1,5 @@
+import { SHOPIFY_RATING, SHOPIFY_REVIEW_COUNT } from "@/lib/reviews";
+
 export const SITE_URL = "https://aurevia.io";
 
 /** Absolute, trailing-slash URL for an internal path ("/products" -> "https://aurevia.io/products/"). */
@@ -54,6 +56,7 @@ export const organizationJsonLd = {
     "https://www.linkedin.com/company/aurevia-ai/",
     "https://www.instagram.com/aurevia_io",
     "https://www.facebook.com/profile.php?id=61571429595824",
+    "https://apps.shopify.com/aurevia-io",
   ],
 };
 
@@ -65,4 +68,43 @@ export const websiteJsonLd = {
   url: `${SITE_URL}/`,
   publisher: { "@id": `${SITE_URL}/#organization` },
   inLanguage: "en",
+};
+
+/** The app itself, with its real plan prices (keep in sync with PLANS in app/pricing/page.tsx). The rating comes
+ *  from the public Shopify App Store listing (SHOPIFY_RATING / SHOPIFY_REVIEW_COUNT in lib/reviews.ts). */
+const plan = (name: string, price: number, messages: string) => ({
+  "@type": "Offer",
+  name,
+  price: String(price),
+  priceCurrency: "USD",
+  description: messages,
+  url: `${SITE_URL}/pricing/`,
+});
+
+export const softwareApplicationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": `${SITE_URL}/#app`,
+  name: "Aurevia",
+  url: `${SITE_URL}/`,
+  applicationCategory: "BusinessApplication",
+  applicationSubCategory: "AI sales and support agent for Shopify",
+  operatingSystem: "Web, Shopify",
+  description:
+    "An AI sales and support agent for Shopify stores: answers shoppers, recommends products, adds to the real cart and recovers abandoned carts across store chat, email, WhatsApp and Instagram.",
+  installUrl: "https://apps.shopify.com/aurevia-io",
+  publisher: { "@id": `${SITE_URL}/#organization` },
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: SHOPIFY_RATING.toFixed(1),
+    reviewCount: SHOPIFY_REVIEW_COUNT,
+    bestRating: "5",
+    worstRating: "1",
+  },
+  offers: [
+    plan("Free", 0, "100 AI messages a month"),
+    plan("Starter", 19, "500 AI messages a month, billed monthly"),
+    plan("Pro", 89, "3,000 AI messages a month, billed monthly"),
+    plan("Scale", 149, "6,000 AI messages a month, billed monthly"),
+  ],
 };

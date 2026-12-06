@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/preview" },
-  openGraph: { title, description: desc, type: "website", url: "https://aurevia.io/preview/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "website", url: "https://aurevia.io/preview/" },
 };
 
 export default function PreviewPage() {

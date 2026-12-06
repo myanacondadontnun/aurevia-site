@@ -6,13 +6,13 @@ import { FeatureChatDemo, type ChatStep } from "@/components/FeatureDemo";
 
 const title = "Ecommerce Lead Capture & Export | Aurevia";
 const desc =
-  "You paid for the traffic, so keep the conversation. Names, emails and buying signals in one place, ready to export for your CRM and follow-up. AI chat for Shopify with lead capture built in.";
+  "You paid for the traffic, so keep the conversation. Names, emails and buying signals from every chat, ready to export to your CRM.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/products/lead-qualification" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/products/lead-qualification/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/products/lead-qualification/" },
 };
 
 const demoScript: ChatStep[] = [

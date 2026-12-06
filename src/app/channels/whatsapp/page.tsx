@@ -4,15 +4,15 @@ import ChannelPrinciples from "@/components/channels/ChannelPrinciples";
 import { ShopChatDemo, WhatsAppRecoveryDemo } from "@/components/RecoveryDemos";
 import { getReview } from "@/lib/reviews";
 
-const title = "WhatsApp for Shopify: Support, Products and Checkout Links | Aurevia";
+const title = "WhatsApp for Shopify: Support and Checkout Links | Aurevia";
 const desc =
-  "Connect your WhatsApp Business number and Aurevia answers customers, shows products, builds the cart, sends a checkout link and nudges shoppers who left a cart.";
+  "Connect your WhatsApp Business number and Aurevia answers customers, shows products, builds the cart, sends checkout links and nudges left carts.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/channels/whatsapp" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/channels/whatsapp/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/channels/whatsapp/" },
 };
 
 export default function WhatsAppChannelPage() {

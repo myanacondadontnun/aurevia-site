@@ -10,9 +10,9 @@ import { breadcrumbJsonLd } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Recruitment Platform Development | Pixel & Code",
   description:
-    "A platform built around how your recruiters actually work: candidate portal, employer portal, admin dashboard, automated communication. Built on JCR Pharma's real results.",
+    "A platform built around how your recruiters work: candidate portal, employer portal, admin dashboard and automated emails. Proven at JCR Pharma.",
   alternates: { canonical: "https://aurevia.io/pixel-and-code/recruitment-platform-development/" },
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     type: "website",
     title: "Recruitment Platform Development | Pixel & Code",
     description: "A recruitment platform built around candidate, employer and admin workflows. It cut JCR Pharma's time-to-hire by roughly 50%.",

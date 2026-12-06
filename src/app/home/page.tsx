@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     url: "https://aurevia.io/",
   },
 };

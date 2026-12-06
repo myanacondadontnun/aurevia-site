@@ -12,9 +12,9 @@ const CALENDLY = "https://calendly.com/ritwik-mandal-aurevia/30min";
 export const metadata: Metadata = {
   title: "AI & Workflow Automation for Businesses | Pixel & Code",
   description:
-    "Replace repetitive operational work with practical AI: agents, RAG, integrations and custom tools on the latest Claude models, with a human in the loop. Fixed price, fully handed over.",
+    "Replace repetitive operations work with practical AI: agents, RAG, integrations and custom tools on Claude, with a human in the loop. Fixed price.",
   alternates: { canonical: "https://aurevia.io/pixel-and-code/ai-automation/" },
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     type: "website",
     title: "AI & Workflow Automation | Pixel & Code",
     description: "One workflow automated end to end on Claude, with a human in the loop. Fixed price, fully handed over.",

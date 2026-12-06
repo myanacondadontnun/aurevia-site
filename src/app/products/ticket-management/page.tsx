@@ -6,13 +6,13 @@ import { FeatureChatDemo, type ChatStep } from "@/components/FeatureDemo";
 
 const title = "Live Takeover & Support Tickets for Shopify | Aurevia";
 const desc =
-  "Watch every conversation as it happens, take over from your phone, and handle support tickets and email replies in one place. The agent hands over with the whole conversation.";
+  "Watch every conversation live, take over from your phone, and handle support tickets and email in one place. The agent hands over the full chat.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/products/ticket-management" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/products/ticket-management/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/products/ticket-management/" },
 };
 
 const demoScript: ChatStep[] = [

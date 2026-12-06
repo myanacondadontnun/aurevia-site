@@ -3,7 +3,7 @@ import Link from "next/link";
 import PageLayout from "@/components/PageLayout";
 import ContactSalesForm from "@/components/ContactSalesForm";
 
-const title = "Talk to Sales | Aurevia";
+const title = "Talk to Sales: Book a Call About Your Store | Aurevia";
 const desc =
   "Tell us about your Shopify store and book a 30-minute call with our team to see if Aurevia's AI sales co-pilot is the right fit.";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/contact" },
-  openGraph: { title, description: desc, type: "website", url: "https://aurevia.io/contact/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "website", url: "https://aurevia.io/contact/" },
 };
 
 export default function ContactPage() {

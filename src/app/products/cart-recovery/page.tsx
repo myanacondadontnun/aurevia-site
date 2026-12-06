@@ -3,15 +3,15 @@ import FeatureSubpageLayout from "@/components/FeatureSubpageLayout";
 import { getReview } from "@/lib/reviews";
 import { InboxRecoveryDemo, WhatsAppRecoveryDemo } from "@/components/RecoveryDemos";
 
-const title = "Cart Recovery for Shopify: In-Chat Nudges and Follow-Up Emails | Aurevia";
+const title = "Shopify Cart Recovery: Chat Nudges and Emails | Aurevia";
 const desc =
-  "Help hesitant shoppers while they're still on your store, then follow up abandoned carts by email in your own voice, with the exact items, quiet hours and frequency caps.";
+  "Help hesitant shoppers while they're still on your store, then follow up abandoned carts by email in your voice, with quiet hours and frequency caps.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/products/cart-recovery" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/products/cart-recovery/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/products/cart-recovery/" },
 };
 
 export default function CartRecoveryPage() {

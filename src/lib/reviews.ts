@@ -3,9 +3,12 @@
  * Re-check the listing before adding to this list; never paraphrase a review.
  */
 
+import shopifyRating from "./shopify-rating.json";
+
 export const SHOPIFY_LISTING_URL = "https://apps.shopify.com/aurevia-io";
-export const SHOPIFY_RATING = 5.0;
-export const SHOPIFY_REVIEW_COUNT = 8;
+// Live from the App Store listing: scripts/fetch-shopify-rating.mjs refreshes this JSON before every build.
+export const SHOPIFY_RATING: number = shopifyRating.rating;
+export const SHOPIFY_REVIEW_COUNT: number = shopifyRating.count;
 
 export interface Review {
   id: string;

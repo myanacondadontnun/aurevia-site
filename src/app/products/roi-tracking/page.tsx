@@ -5,13 +5,13 @@ import { getReview } from "@/lib/reviews";
 
 const title = "Ecommerce AI Revenue & ROI Tracking | Aurevia";
 const desc =
-  "See which sales came from the agent: assisted purchases, recommendations, upsells and recovered carts. Report on your Shopify store's chat in revenue, as well as message counts.";
+  "See which sales came from the agent: assisted purchases, recommendations, upsells and recovered carts. Report on your Shopify chat in revenue.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/products/roi-tracking" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/products/roi-tracking/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/products/roi-tracking/" },
 };
 
 export default function RoiTrackingPage() {

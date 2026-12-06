@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import FeatureSubpageLayout from "@/components/FeatureSubpageLayout";
 import { FeatureChatDemo, type ChatStep } from "@/components/FeatureDemo";
 
-const title = "Automate Ecommerce Support with AI | WISMO & Policies | Aurevia";
+const title = "AI Customer Support for Shopify: WISMO and Returns | Aurevia";
 const desc =
-  "Deflect WISMO, returns, and product questions with order-aware, catalogue-grounded answers, while the agent still sells when the moment is right. Shopify + AI support that pays for itself.";
+  "Answer WISMO, returns and product questions with order-aware answers from your catalogue, while the agent still sells when the moment is right.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/solutions/support" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/solutions/support/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/solutions/support/" },
 };
 
 const demoScript: ChatStep[] = [

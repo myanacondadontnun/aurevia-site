@@ -33,15 +33,27 @@
   status = 301
   force = true
 
+# Old index pages: send a real 301 instead of the static meta-refresh page.
+[[redirects]]
+  from = "/products/"
+  to = "/why-aurevia/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/channels/"
+  to = "/channels/store/"
+  status = 301
+  force = true
+
 # Retired product pages (capabilities that never shipped) and the old docs page.
 [[redirects]]
   from = "/products/multilingual/*"
-  to = "/products/"
+  to = "/why-aurevia/"
   status = 301
   force = true
 [[redirects]]
   from = "/products/api/*"
-  to = "/products/"
+  to = "/why-aurevia/"
   status = 301
   force = true
 [[redirects]]

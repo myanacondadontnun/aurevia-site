@@ -3,13 +3,13 @@ import FeatureSubpageLayout from "@/components/FeatureSubpageLayout";
 
 const title = "Aurevia for Larger Shopify Brands | Custom Plans";
 const desc =
-  "High-volume Shopify stores: unlimited seats, priority support, a custom message allowance, and a GDPR-ready data setup. Talk to us about a plan that fits your traffic.";
+  "For high-volume Shopify stores: unlimited seats, priority support, a custom message allowance and a GDPR-ready data setup, on a plan that fits.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/solutions/enterprise" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/solutions/enterprise/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/solutions/enterprise/" },
 };
 
 export default function EnterprisePage() {

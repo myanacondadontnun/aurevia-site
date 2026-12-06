@@ -3,13 +3,13 @@ import FeatureSubpageLayout from "@/components/FeatureSubpageLayout";
 
 const title = "AI Chat for Growing Shopify Brands | Rules & Scale | Aurevia";
 const desc =
-  "More products, more traffic, more channels, without losing your voice. Custom selling rules, brand governance, and revenue attribution for fast-scaling ecommerce teams.";
+  "More products, traffic and channels without losing your voice. Custom selling rules, brand governance and revenue attribution for scaling teams.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/solutions/growing-business" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/solutions/growing-business/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/solutions/growing-business/" },
 };
 
 export default function GrowingBusinessPage() {

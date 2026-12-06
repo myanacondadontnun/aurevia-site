@@ -3,15 +3,15 @@ import FeatureSubpageLayout from "@/components/FeatureSubpageLayout";
 import { FeatureChatDemo, type ChatStep } from "@/components/FeatureDemo";
 import { getReview } from "@/lib/reviews";
 
-const title = "Store Chat for Shopify: An AI Sales Agent on Every Page | Aurevia";
+const title = "AI Store Chat for Shopify: Sell on Every Page | Aurevia";
 const desc =
-  "The Aurevia chat on your Shopify store recommends products, answers sizing, stock and delivery questions, compares options, adds to the real cart and hands off to your team.";
+  "Aurevia's chat recommends products, answers sizing, stock and delivery questions, adds to the real Shopify cart and hands off to your team.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/channels/store" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/channels/store/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/channels/store/" },
 };
 
 const IMG = {

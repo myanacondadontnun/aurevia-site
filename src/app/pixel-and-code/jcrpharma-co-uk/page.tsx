@@ -9,7 +9,7 @@ import { breadcrumbJsonLd } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "JCR Pharma: Life Sciences Recruitment Platform | Pixel & Code",
   description:
-    "How Pixel & Code built JCR Pharma's full recruitment platform (job board, admin dashboard and automated email) on React + Vite in six weeks, cutting time-to-hire by 50%.",
+    "How Pixel & Code built JCR Pharma's recruitment platform (job board, admin dashboard, automated email) in six weeks, cutting time-to-hire by 50%.",
   alternates: { canonical: "https://aurevia.io/pixel-and-code/jcrpharma-co-uk/" },
   openGraph: {
     type: "article",

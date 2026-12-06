@@ -3,9 +3,9 @@ import type { BlogPost } from "@/lib/blog-data";
 export const aiChatbotVsAiSalesAgentPost: BlogPost = {
   slug: "ai-chatbot-vs-ai-sales-agent-shopify",
   title: "Most Stores Have Chat, but Few Have a Real Sales Layer",
-  seoTitle: "AI Chatbot vs AI Sales Agent: What Shopify Stores Need to Know",
+  seoTitle: "AI Chatbot vs AI Sales Agent for Shopify Stores",
   metaDescription:
-    "Compare AI chatbots and AI sales agents for Shopify. Learn how guided selling improves product discovery, recommendations, cart support, and checkout confidence.",
+    "Compare AI chatbots and AI sales agents for Shopify, and how guided selling improves product discovery, recommendations, cart support and checkout.",
   category: "AI & Chatbots",
   tags: [
     "AI sales agent",

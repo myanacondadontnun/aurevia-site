@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return {};
 
   return {
-    title: `${post.seoTitle} | Aurevia Blog`,
+    title: `${post.seoTitle} | Aurevia`,
     description: post.metaDescription,
     alternates: {
       canonical: `/resources/blogs/${post.slug}`,
@@ -37,9 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       tags: post.tags,
       images: [
         {
-          url: "/images/twitter_card.png",
+          url: "/opengraph-image.png",
           width: 1200,
-          height: 600,
+          height: 630,
           alt: post.seoTitle,
         },
       ],
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title: post.seoTitle,
       description: post.metaDescription,
-      images: ["/images/twitter_card.png"],
+      images: ["/opengraph-image.png"],
     },
     keywords: post.tags,
   };

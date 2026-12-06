@@ -6,13 +6,13 @@ import { FeatureChatDemo, type ChatStep } from "@/components/FeatureDemo";
 
 const title = "AI Product Recommendations for Shopify | Aurevia";
 const desc =
-  "The agent asks shoppers what they need, suggests a few products that fit, and lets them add to cart in the chat. Built to lift conversion and order value for Shopify stores.";
+  "The agent asks shoppers what they need, suggests products that fit and lets them add to cart in the chat. Built to lift conversion and order value.";
 
 export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/products/recommendations" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/products/recommendations/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/products/recommendations/" },
 };
 
 const demoScript: ChatStep[] = [

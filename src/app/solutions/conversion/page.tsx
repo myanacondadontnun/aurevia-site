@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title,
   description: desc,
   alternates: { canonical: "/solutions/conversion" },
-  openGraph: { title, description: desc, type: "article", url: "https://aurevia.io/solutions/conversion/" },
+  openGraph: { images: ["/opengraph-image.png"], title, description: desc, type: "article", url: "https://aurevia.io/solutions/conversion/" },
 };
 
 const demoScript: ChatStep[] = [

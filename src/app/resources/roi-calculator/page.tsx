@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "ROI Calculator | Aurevia Resources",
   description: "Estimate the revenue an AI sales agent could add to your Shopify store, and what it costs on each Aurevia plan.",
   alternates: { canonical: "/resources/roi-calculator" },
-  openGraph: { title: "ROI Calculator | Aurevia", description: "Estimate the revenue an AI sales agent could add to your Shopify store.", url: "https://aurevia.io/resources/roi-calculator/" },
+  openGraph: { images: ["/opengraph-image.png"], title: "ROI Calculator | Aurevia", description: "Estimate the revenue an AI sales agent could add to your Shopify store.", url: "https://aurevia.io/resources/roi-calculator/" },
 };
 
 /** The model in lib/roi.ts and lib/pricing.ts, in words. Keep in step with those constants. */

@@ -13,6 +13,7 @@ import Platforms from "@/components/home/Platforms";
 import AskAureviaShowcase from "@/components/home/AskAureviaShowcase";
 import { SCENARIO_PHOTO_NAMES, type ScenarioPhotos } from "@/components/home/scenarioPhotoNames";
 import SetupSteps from "@/components/home/SetupSteps";
+import PreviewBar from "@/components/home/PreviewBar";
 import {
   FinalCTA,
   HomeFAQ,
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  openGraph: {
+  openGraph: { images: ["/opengraph-image.png"],
     url: "https://aurevia.io/",
   },
 };
@@ -48,6 +49,7 @@ export default function HomePage() {
         <FinalCTA />
       </main>
       <Footer />
+      <PreviewBar />
     </div>
   );
 }
