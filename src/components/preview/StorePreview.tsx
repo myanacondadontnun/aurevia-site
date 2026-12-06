@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import h from "@/components/home/hero.module.css";
 import HeroWatermark from "@/components/home/HeroWatermark";
 import { Bot, Cards, Tracking, User, WidgetWindow, type CardProduct } from "@/components/home/Widget";
+import { WhatsAppChat, type ThreadMessage } from "@/components/home/ChannelThreads";
 import s from "./preview.module.css";
 
 const API = (process.env.NEXT_PUBLIC_AUREVIA_API_URL || "https://api.aurevia.io").replace(/\/$/, "");
@@ -515,12 +516,14 @@ function Message({ title, children, onChange }: { title: string; children: React
 type Step = { from: "shopper" | "agent"; text: string; products: Product[] };
 
 function ResultView({ result }: { result: Result }) {
-  const keys = result.scenarios.map((x) => x.key);
+  // The widget plays the on-site moments; WhatsApp gets its own section below, as a separate channel.
+  const keys = result.scenarios.map((x) => x.key).filter((k) => k !== "whatsapp");
+  const whatsapp = result.scenarios.find((x) => x.key === "whatsapp");
   const [active, setActive] = useState<Scenario["key"]>(keys[0]);
   const [copied, setCopied] = useState(false);
   const name = result.brand.name || result.domain;
   const byHandle = Object.fromEntries(result.products.map((p) => [p.handle, p]));
-  const scenario = result.scenarios.find((x) => x.key === active) || result.scenarios[0];
+  const scenario = result.scenarios.find((x) => x.key === active) || result.scenarios.find((x) => x.key !== "whatsapp") || result.scenarios[0];
   const steps: Step[] = scenario.messages.map((m) => ({ from: m.from, text: m.text, products: m.products.map((x) => byHandle[x]).filter(Boolean) }));
   const [cueTitle, cueText] = SCENARIO_CUE[scenario.key];
 
@@ -577,6 +580,8 @@ function ResultView({ result }: { result: Result }) {
         </div>
       </section>
 
+      {whatsapp && <WhatsAppSection scenario={whatsapp} name={name} byHandle={byHandle} currency={result.currency} />}
+
       <section className={s.night}>
         <div className={s.wrap}>
           <h2 className={s.h2}>Put this on {name} today.</h2>
@@ -602,7 +607,7 @@ function Player({ scenario, steps, name, line, currency, order }: { scenario: Sc
     const timers: number[] = [];
     let t = 400;
     steps.forEach((step, i) => {
-      if (step.from === "agent" && !(scenario === "whatsapp" && i === 0)) {
+      if (step.from === "agent") {
         timers.push(window.setTimeout(() => setTyping(true), t));
         t += 900;
       }
@@ -614,22 +619,6 @@ function Player({ scenario, steps, name, line, currency, order }: { scenario: Sc
 
   const cards = (products: Product[]): CardProduct[] =>
     products.map((p) => ({ title: p.title, price: money(p.price, currency), image: p.image }));
-
-  if (scenario === "whatsapp") {
-    return (
-      <div className={s.wa}>
-        <div className={s.waHead}>{name}<small>Business account</small></div>
-        <div className={s.waBody}>
-          {steps.slice(0, shown).map((m, i) => (
-            <div key={i} className={`${s.waMsg} ${m.from === "shopper" ? s.waMe : ""} ${s.msg}`}>
-              {m.from === "agent" && m.products[0]?.image && <img src={m.products[0].image} alt={m.products[0].title} />}
-              {m.text}
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className={s.win}>
@@ -652,5 +641,67 @@ function Player({ scenario, steps, name, line, currency, order }: { scenario: Sc
         {typing && <Bot feedback={false}><span className={s.typing}><i /><i /><i /></span></Bot>}
       </WidgetWindow>
     </div>
+  );
+}
+
+/** The WhatsApp follow-up as its own section: what it is on the left, the chat as the shopper sees it on
+ *  the right. Plays once when scrolled into view, with a Replay button. */
+function WhatsAppSection({ scenario, name, byHandle, currency }: { scenario: Scenario; name: string; byHandle: Record<string, Product>; currency: string | null }) {
+  const ref = useRef<HTMLElement>(null);
+  const [run, setRun] = useState(0);
+  const [shown, setShown] = useState(0);
+  const messages = scenario.messages;
+  const product = messages.flatMap((m) => m.products).map((x) => byHandle[x]).find(Boolean);
+
+  // Start the first play when the section comes into view.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setRun((n) => n || 1); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!run) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(messages.length); return; }
+    setShown(0);
+    const timers = messages.map((m, i) => window.setTimeout(() => setShown(i + 1), 500 + i * 1700));
+    return () => timers.forEach(window.clearTimeout);
+  }, [run, messages]);
+
+  const clock = (i: number) => `10:${String(41 + i).padStart(2, "0")}`;
+  const thread: ThreadMessage[] = messages.slice(0, shown).map((m, i) => ({
+    from: m.from === "shopper" ? "me" : "them",
+    text: m.text,
+    time: clock(i),
+  }));
+
+  return (
+    <section ref={ref} className={s.waSection}>
+      <div className={`${s.wrap} ${s.waGrid}`}>
+        <div>
+          <div className={s.eyebrow}>WhatsApp</div>
+          <h2 className={s.h2} style={{ marginTop: 10 }}>Brings shoppers back on WhatsApp.</h2>
+          <p className={s.muted} style={{ marginTop: 14, maxWidth: 460 }}>
+            When a shopper who ticked the WhatsApp box leaves something in their cart, Aurevia follows up from
+            your business number, then answers their questions there from the same catalog.
+          </p>
+          {product && (
+            <div className={s.waProduct}>
+              {product.image ? <img src={product.image} alt="" /> : <span />}
+              <div><small>Left in the cart</small><b>{product.title}</b><span>{money(product.price, currency)}</span></div>
+            </div>
+          )}
+          <p className={s.note}>Only shoppers who opted in get a message. The cart here is an example.</p>
+        </div>
+        <div className={s.waStage}>
+          <button type="button" className={s.replay} onClick={() => setRun((n) => n + 1)}>Replay</button>
+          <div className={s.waScreen}>
+            <WhatsAppChat business={name} status="Business account" messages={thread} />
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

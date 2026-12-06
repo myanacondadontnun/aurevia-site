@@ -140,15 +140,20 @@ span.ring { top: 340px; height: 760px; transform: translate(62%, -50%); opacity:
 .typing i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes dot { 50% { opacity: 0.25; } }
 
-/* WhatsApp thread (the channel scenario): plain, no phone frame. */
-.wa { position: absolute; right: 16px; bottom: 16px; left: 16px; overflow: hidden; border-radius: 12px; background: #efeae2; box-shadow: 0 24px 48px rgb(15 15 15 / 0.18); font-family: var(--au-body); }
-@media (min-width: 640px) { .wa { left: auto; right: 24px; bottom: 24px; width: 360px; } }
-.waHead { padding: 12px 14px; background: #075e54; color: #fff; font-size: 14px; font-weight: 600; }
-.waHead small { display: block; font-size: 11px; font-weight: 400; opacity: 0.75; }
-.waBody { display: flex; flex-direction: column; gap: 8px; min-height: 260px; padding: 14px; justify-content: flex-end; }
-.waMsg { max-width: 88%; padding: 8px 10px; border-radius: 0 8px 8px 8px; background: #fff; color: #111b21; font-size: 13px; line-height: 1.45; box-shadow: 0 1px 1px rgb(0 0 0 / 0.08); }
-.waMe { align-self: flex-end; border-radius: 8px 0 8px 8px; background: #d9fdd3; }
-.waMsg img { display: block; width: 100%; max-height: 180px; margin-bottom: 6px; border-radius: 6px; object-fit: cover; }
+/* WhatsApp: its own section under the widget stage, text left and the chat right. */
+.waSection { padding: 112px 0 0; }
+.waGrid { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 1024px) { .waGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; } }
+.waProduct { display: flex; align-items: center; gap: 14px; max-width: 420px; margin-top: 28px; padding: 12px; border-radius: var(--au-r-lg); background: var(--au-white); box-shadow: var(--au-shadow-1); }
+.waProduct img, .waProduct > span { flex: none; width: 64px; height: 64px; border-radius: var(--au-r-sm); object-fit: cover; background: var(--au-paper-2); }
+.waProduct small { display: block; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--au-green-ink); }
+.waProduct b { display: block; margin-top: 2px; font-weight: 600; color: var(--au-ink); }
+.waProduct div > span { font-size: 0.875rem; color: var(--au-ink-2); }
+.waStage { position: relative; display: grid; place-items: center; padding: 56px 24px; border-radius: var(--au-r-xl); background: var(--au-paper-2); }
+.waScreen { width: 100%; max-width: 360px; height: 560px; }
+.replay { position: absolute; top: 16px; right: 16px; padding: 6px 14px; border: 1px solid var(--au-rule); border-radius: var(--au-r-pill); background: var(--au-white); color: var(--au-ink-2); font: 600 0.8125rem var(--au-body); cursor: pointer; }
+.replay:hover { color: var(--au-ink); }
+.replay:focus-visible { outline: 2px solid var(--au-green); outline-offset: 3px; }
 
 .note { margin-top: 14px; font-size: 0.8125rem; color: var(--au-ink-3); }
 .found { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 28px; }
