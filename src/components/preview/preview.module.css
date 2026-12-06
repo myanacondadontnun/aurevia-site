@@ -28,7 +28,7 @@
 .primary:disabled { opacity: 0.6; cursor: default; }
 .primary svg { width: 17px; height: 17px; transition: transform 200ms var(--au-ease); }
 .primary:hover:not(:disabled) svg { transform: translateX(3px); }
-.primary:focus-visible, .secondary:focus-visible, .chip:focus-visible { outline: 2px solid var(--au-green); outline-offset: 3px; }
+.primary:focus-visible, .secondary:focus-visible { outline: 2px solid var(--au-green); outline-offset: 3px; }
 .secondary {
   display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 22px;
   border: 1px solid var(--au-rule); border-radius: var(--au-r-pill); background: rgb(255 255 255 / 0.6);
@@ -119,27 +119,36 @@ span.ring { top: 340px; height: 760px; transform: translate(62%, -50%); opacity:
 .formcard .primary { width: 100%; }
 
 /* ---------- 4. Result ---------- */
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.chip { padding: 8px 16px; border: 1px solid var(--au-rule); border-radius: var(--au-r-pill); background: var(--au-white); color: var(--au-ink-2); font: 600 0.8125rem var(--au-body); cursor: pointer; transition: background-color 200ms var(--au-ease), color 200ms var(--au-ease); }
-.chip[aria-selected="true"] { border-color: var(--au-ink); background: var(--au-ink); color: var(--au-white); }
 
-.rstage { position: relative; min-height: 640px; overflow: hidden; border-radius: var(--au-r-xl); background: var(--au-paper-2); box-shadow: var(--au-shadow-2); }
-@media (min-width: 1024px) { .rstage { min-height: 0; aspect-ratio: 16 / 9.4; } }
-.rstage .shot { filter: none; opacity: 1; }
+/* Result stage: pinned full screen while its scroll runs, then the page continues. */
+.scrolly { position: relative; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--au-paper-2); }
+.pin .shot { filter: none; opacity: 1; }
 .dim { position: absolute; inset: 0; background: rgb(16 32 28 / 0.14); }
+.tabs {
+  position: absolute; top: 84px; left: 50%; z-index: 2; transform: translateX(-50%);
+  display: flex; gap: 4px; max-width: calc(100% - 24px); padding: 5px; border-radius: var(--au-r-pill);
+  background: rgb(255 255 255 / 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--au-shadow-2);
+}
+@media (min-width: 640px) { .tabs { top: 100px; } }
+.tab { flex: 1 1 auto; padding: 8px 14px; border: 0; border-radius: var(--au-r-pill); background: transparent; color: var(--au-ink-2); font: 600 0.8125rem var(--au-body); white-space: nowrap; cursor: pointer; transition: background-color 200ms var(--au-ease), color 200ms var(--au-ease); }
+.tab[aria-selected="true"] { background: var(--au-ink); color: var(--au-white); }
+.tab:focus-visible { outline: 2px solid var(--au-green); outline-offset: 2px; }
+.tabShort { display: none; }
+@media (max-width: 559px) { .tabLong { display: none; } .tabShort { display: inline; } }
 .rcue { position: absolute; left: 24px; bottom: 24px; max-width: 300px; }
 @media (max-width: 1023px) { .rcue { display: none; } }
+.after { padding: 56px 0 0; }
 .win { position: absolute; right: 16px; bottom: 16px; left: 16px; display: flex; max-height: calc(100% - 32px); }
 @media (min-width: 640px) { .win { left: auto; right: 24px; bottom: 24px; width: 380px; max-height: calc(100% - 48px); } }
 .win > div { max-width: none; }
-.winBody { justify-content: flex-end; min-height: 380px; max-height: 470px; overflow: hidden; }
+.winBody { justify-content: flex-end; min-height: 380px; max-height: min(470px, calc(100svh - 300px)); overflow: hidden; }
 /* Below desktop the widget is half height (newest messages stay in view), so the store shows above it. */
 @media (max-width: 1023px) {
-  .rstage { min-height: 600px; }
   .winBody { min-height: 0; height: 250px; max-height: none; }
 }
 @media (min-width: 640px) and (max-width: 1023px) { .win { width: 340px; } }
-@media (max-width: 639px) { .rstage { min-height: 660px; } .winBody { height: 230px; } }
+@media (max-width: 639px) { .winBody { height: 230px; } }
 .msg { animation: rise 420ms var(--au-ease) both; }
 .typing { display: flex; gap: 4px; padding: 4px 0; }
 .typing i { width: 6px; height: 6px; border-radius: 50%; background: rgb(45 55 55 / 0.35); animation: dot 1s infinite; }

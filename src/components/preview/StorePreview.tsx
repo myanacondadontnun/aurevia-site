@@ -65,6 +65,7 @@ const SCENARIO_LABEL: Record<Scenario["key"], string> = {
   order: "Where is my order",
   whatsapp: "WhatsApp cart nudge",
 };
+const SCENARIO_SHORT: Record<Scenario["key"], string> = { shop: "Choosing", returns: "Returns", order: "My order", whatsapp: "WhatsApp" };
 const SCENARIO_CUE: Record<Scenario["key"], [string, string]> = {
   shop: ["Recommends", "Picked from your own catalog"],
   returns: ["Policy answer", "Quoted from your store's policies"],
@@ -518,7 +519,7 @@ type Step = { from: "shopper" | "agent"; text: string; products: Product[] };
 
 function ResultView({ result }: { result: Result }) {
   // The widget plays the on-site moments; WhatsApp gets its own section below, as a separate channel.
-  const keys = result.scenarios.map((x) => x.key).filter((k) => k !== "whatsapp");
+  const keys: Scenario["key"][] = result.scenarios.map((x) => x.key).filter((k) => k !== "whatsapp");
   const whatsapp = result.scenarios.find((x) => x.key === "whatsapp");
   const [active, setActive] = useState<Scenario["key"]>(keys[0]);
   const [copied, setCopied] = useState(false);
@@ -527,6 +528,33 @@ function ResultView({ result }: { result: Result }) {
   const scenario = result.scenarios.find((x) => x.key === active) || result.scenarios.find((x) => x.key !== "whatsapp") || result.scenarios[0];
   const steps: Step[] = scenario.messages.map((m) => ({ from: m.from, text: m.text, products: m.products.map((x) => byHandle[x]).filter(Boolean) }));
   const [cueTitle, cueText] = SCENARIO_CUE[scenario.key];
+
+  // The stage is pinned full screen while the page scrolls past it: each scroll segment plays the next
+  // moment, and the floating tabs jump straight to one. After the last segment the page carries on.
+  const scrolly = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onScroll = () => {
+      const el = scrolly.current;
+      if (!el) return;
+      const travel = el.offsetHeight - window.innerHeight;
+      const into = Math.min(Math.max(-el.getBoundingClientRect().top, 0), travel);
+      const i = Math.min(keys.length - 1, Math.floor((into / Math.max(travel, 1)) * keys.length));
+      setActive((cur) => (cur === keys[i] ? cur : keys[i]));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, [keys.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const jump = (k: Scenario["key"]) => {
+    const el = scrolly.current;
+    if (!el) return setActive(k);
+    const travel = el.offsetHeight - window.innerHeight;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const i = keys.indexOf(k);
+    window.scrollTo({ top: top + (travel / keys.length) * (i + 0.5), behavior: "smooth" });
+  };
 
   const copy = async () => {
     try {
@@ -547,37 +575,43 @@ function ResultView({ result }: { result: Result }) {
               <div className={s.eyebrow}>Your preview · {result.domain}</div>
               <h2 className={s.h2}>Aurevia on {name}</h2>
               <p className={s.muted} style={{ marginTop: 10, maxWidth: 560 }}>
-                Every product, price and policy below came from your store. Pick a moment to watch it play.
+                Every product, price and policy below came from your store. Scroll to watch each moment play.
               </p>
             </div>
             <button type="button" className={s.secondary} onClick={copy}>{copied ? "Link copied" : "Copy share link"}</button>
           </div>
 
-          <div className={s.chips} role="tablist">
+        </div>
+      </section>
+
+      <div ref={scrolly} className={s.scrolly} style={{ height: `${keys.length * 100 + 20}vh` }}>
+        <div className={s.pin}>
+          {result.screenshot ? (
+            // Phones get the store's own mobile homepage, so the store stays readable above the widget.
+            <picture>
+              {result.screenshot_mobile && <source media="(max-width: 639px)" srcSet={result.screenshot_mobile} />}
+              <img className={s.shot} src={result.screenshot} alt={`${name} homepage`} />
+            </picture>
+          ) : <div className={s.noShot}><div><b>{name}</b></div></div>}
+          <div className={s.dim} />
+          <div className={s.tabs} role="tablist">
             {keys.map((k) => (
-              <button key={k} type="button" role="tab" className={s.chip} aria-selected={k === active} onClick={() => setActive(k)}>
-                {SCENARIO_LABEL[k]}
+              <button key={k} type="button" role="tab" className={s.tab} aria-selected={k === active} onClick={() => jump(k)}>
+                <span className={s.tabLong}>{SCENARIO_LABEL[k]}</span>
+                <span className={s.tabShort}>{SCENARIO_SHORT[k]}</span>
               </button>
             ))}
           </div>
-
-          <div className={s.rstage}>
-            {result.screenshot ? (
-              // Phones get the store's own mobile homepage, so the store stays readable above the widget.
-              <picture>
-                {result.screenshot_mobile && <source media="(max-width: 639px)" srcSet={result.screenshot_mobile} />}
-                <img className={s.shot} src={result.screenshot} alt={`${name} homepage`} />
-              </picture>
-            ) : <div className={s.noShot}><div><b>{name}</b></div></div>}
-            <div className={s.dim} />
-            <div className={`${s.cue} ${s.rcue}`}>
-              <span className={s.cueIcon}><img src="/images/site/mark-ring.webp" alt="" /></span>
-              <div><small>{cueTitle}</small><span>{cueText}</span></div>
-            </div>
-            <Player key={scenario.key} scenario={scenario.key} steps={steps} name={name} line={result.brand.line} currency={result.currency} order={result.example_order} />
+          <div className={`${s.cue} ${s.rcue}`}>
+            <span className={s.cueIcon}><img src="/images/site/mark-ring.webp" alt="" /></span>
+            <div><small>{cueTitle}</small><span>{cueText}</span></div>
           </div>
-          {scenario.key === "order" && <p className={s.note}>Order #1042 is an example. Once installed, Aurevia answers from your real orders.</p>}
+          <Player key={scenario.key} scenario={scenario.key} steps={steps} name={name} currency={result.currency} order={result.example_order} />
+        </div>
+      </div>
 
+      <section className={s.after}>
+        <div className={s.wrap}>
           <div className={s.found}>
             <div><small>Products read</small><b>{result.found.products}</b></div>
             <div><small>Collections</small><b>{result.found.collections}</b></div>
@@ -604,7 +638,7 @@ function ResultView({ result }: { result: Result }) {
 }
 
 /** Plays one scenario message by message, with the widget's typing dots before each agent reply. */
-function Player({ scenario, steps, name, line, currency, order }: { scenario: Scenario["key"]; steps: Step[]; name: string; line: string; currency: string | null; order: Result["example_order"] }) {
+function Player({ scenario, steps, name, currency, order }: { scenario: Scenario["key"]; steps: Step[]; name: string; currency: string | null; order: Result["example_order"] }) {
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [shown, setShown] = useState(reduced ? steps.length : 0);
   const [typing, setTyping] = useState(false);
@@ -629,7 +663,7 @@ function Player({ scenario, steps, name, line, currency, order }: { scenario: Sc
 
   return (
     <div className={s.win}>
-      <WidgetWindow title={name} subtitle={line || undefined} bodyClassName={s.winBody} footer={false}>
+      <WidgetWindow title={name} subtitle="Sales agent" bodyClassName={s.winBody} footer={false}>
         {steps.slice(0, shown).map((m, i) =>
           m.from === "shopper" ? (
             <User key={i} className={s.msg}>{m.text}</User>
