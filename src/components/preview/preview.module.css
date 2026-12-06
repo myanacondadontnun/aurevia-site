@@ -133,6 +133,13 @@ span.ring { top: 340px; height: 760px; transform: translate(62%, -50%); opacity:
 @media (min-width: 640px) { .win { left: auto; right: 24px; bottom: 24px; width: 380px; max-height: calc(100% - 48px); } }
 .win > div { max-width: none; }
 .winBody { justify-content: flex-end; min-height: 380px; max-height: 470px; overflow: hidden; }
+/* Below desktop the widget is half height (newest messages stay in view), so the store shows above it. */
+@media (max-width: 1023px) {
+  .rstage { min-height: 600px; }
+  .winBody { min-height: 0; height: 250px; max-height: none; }
+}
+@media (min-width: 640px) and (max-width: 1023px) { .win { width: 340px; } }
+@media (max-width: 639px) { .rstage { min-height: 660px; } .winBody { height: 230px; } }
 .msg { animation: rise 420ms var(--au-ease) both; }
 .typing { display: flex; gap: 4px; padding: 4px 0; }
 .typing i { width: 6px; height: 6px; border-radius: 50%; background: rgb(45 55 55 / 0.35); animation: dot 1s infinite; }

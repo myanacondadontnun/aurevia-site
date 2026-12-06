@@ -49,6 +49,7 @@ type Result = {
   id: string;
   domain: string;
   screenshot: string | null;
+  screenshot_mobile?: string | null;
   brand: { name: string; line: string };
   currency: string | null;
   products: Product[];
@@ -561,7 +562,13 @@ function ResultView({ result }: { result: Result }) {
           </div>
 
           <div className={s.rstage}>
-            {result.screenshot ? <img className={s.shot} src={result.screenshot} alt={`${name} homepage`} /> : <div className={s.noShot}><div><b>{name}</b></div></div>}
+            {result.screenshot ? (
+              // Phones get the store's own mobile homepage, so the store stays readable above the widget.
+              <picture>
+                {result.screenshot_mobile && <source media="(max-width: 639px)" srcSet={result.screenshot_mobile} />}
+                <img className={s.shot} src={result.screenshot} alt={`${name} homepage`} />
+              </picture>
+            ) : <div className={s.noShot}><div><b>{name}</b></div></div>}
             <div className={s.dim} />
             <div className={`${s.cue} ${s.rcue}`}>
               <span className={s.cueIcon}><img src="/images/site/mark-ring.webp" alt="" /></span>
