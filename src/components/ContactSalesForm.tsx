@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft, CalendarCheck, AlertCircle, Loader2 } from "lucide-react";
 import { trackContactFormSubmit, trackEvent } from "@/lib/analytics";
+import { HONEYPOT_NAME, submitEnquiry } from "@/lib/enquiries";
 
 const CALENDLY_URL = "https://calendly.com/ritwik-mandal-aurevia/30min";
 
@@ -54,36 +55,13 @@ export default function ContactSalesForm() {
     setError(null);
     setIsSubmitting(true);
 
-    const message = [
-      `Shopify store URL: ${form.storeUrl || "None"}`,
-      `Monthly order volume: ${form.volume || "None"}`,
-      `Main goal: ${form.goal || "None"}`,
-      form.notes ? `Notes: ${form.notes}` : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
     try {
-      const body = new URLSearchParams();
-      body.append("name", form.name);
-      body.append("email", form.email);
-      body.append("company", form.company);
-      body.append("subject", "Sales enquiry");
-      body.append("message", message);
-
-      const response = await fetch(
-        "https://script.google.com/macros/s/AKfycby2Um5z2N6m9X1WzbNACYogzZf60qtXeoMYaZEg0zIKwCyZQ6CL_53HUcAibwzx92fKlw/exec",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: body.toString(),
-        }
+      await submitEnquiry(
+        "contact",
+        e.currentTarget as HTMLFormElement,
+        { name: form.name, email: form.email, company: form.company },
+        { store_url: form.storeUrl, volume: form.volume, goal: form.goal, notes: form.notes },
       );
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Server error: ${response.status} - ${errorText}`);
-      }
 
       trackContactFormSubmit(true);
       trackEvent("sales_inquiry_submitted", {
@@ -151,6 +129,14 @@ export default function ContactSalesForm() {
           className="rounded-2xl border border-border/40 bg-card/40 p-6 sm:p-8 backdrop-blur-sm"
           aria-busy={isSubmitting}
         >
+          <input
+            type="text"
+            name={HONEYPOT_NAME}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+          />
           {error && (
             <div
               className="mb-6 flex items-center gap-3 rounded-lg border border-red-500/20 bg-red-500/10 p-4"

@@ -8,10 +8,8 @@
 import { useRef, useState, type ReactNode } from "react";
 import { AlertCircle, ArrowRight, Check, Loader2 } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
+import { HONEYPOT_NAME, submitEnquiry } from "@/lib/enquiries";
 import p from "@/components/partners/partners.module.css";
-
-const FORM_ENDPOINT =
-  "https://script.google.com/macros/s/AKfycby2Um5z2N6m9X1WzbNACYogzZf60qtXeoMYaZEg0zIKwCyZQ6CL_53HUcAibwzx92fKlw/exec";
 
 type ProgramId = "agency" | "referral";
 
@@ -76,28 +74,12 @@ export default function PartnerPrograms({ between }: { between?: ReactNode }) {
     setStatus("sending");
     const programName = PROGRAMS.find((x) => x.id === program)?.name ?? program;
     try {
-      const body = new URLSearchParams();
-      body.append("name", form.name);
-      body.append("email", form.email);
-      body.append("company", form.company);
-      body.append("subject", `Partner application: ${programName}`);
-      body.append(
-        "message",
-        [
-          `Program: ${programName}`,
-          `Website: ${form.website || "None"}`,
-          `Shopify stores they work with: ${form.stores || "None"}`,
-          form.notes ? `Notes: ${form.notes}` : null,
-        ]
-          .filter(Boolean)
-          .join("\n")
+      await submitEnquiry(
+        "partner",
+        e.currentTarget as HTMLFormElement,
+        { name: form.name, email: form.email, company: form.company },
+        { program: programName, website: form.website, stores: form.stores, notes: form.notes },
       );
-      const response = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: body.toString(),
-      });
-      if (!response.ok) throw new Error(`Server error ${response.status}`);
       trackEvent("partner_application_submitted", { form_name: "partners", program });
       setStatus("sent");
     } catch (err) {
@@ -170,6 +152,14 @@ export default function PartnerPrograms({ between }: { between?: ReactNode }) {
             </div>
           ) : (
             <form onSubmit={submit} aria-busy={status === "sending"} className={p.formCard}>
+              <input
+                type="text"
+                name={HONEYPOT_NAME}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+              />
               {error ? (
                 <div className={p.error} role="alert">
                   <AlertCircle aria-hidden="true" />
