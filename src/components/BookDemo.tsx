@@ -6,6 +6,7 @@ import { CalendarDays, CircleCheck, Info, Lock } from "lucide-react";
 import TrustStrip from "@/components/TrustStrip";
 import { REVIEW_LOGOS, reviews } from "@/lib/reviews";
 import { trackEvent } from "@/lib/analytics";
+import { HONEYPOT_NAME, submitEnquiry } from "@/lib/enquiries";
 import b from "./bookDemo.module.css";
 
 /**
@@ -15,8 +16,6 @@ import b from "./bookDemo.module.css";
 
 /** Ritwik's booking calendar. Name, email and the store domain are prefilled from the form. */
 export const CALENDLY_URL = "https://calendly.com/ritwik-mandal-aurevia/30min";
-const LEAD_ENDPOINT =
-  "https://script.google.com/macros/s/AKfycby2Um5z2N6m9X1WzbNACYogzZf60qtXeoMYaZEg0zIKwCyZQ6CL_53HUcAibwzx92fKlw/exec";
 
 /** The bare host from whatever was typed ("https://Shop.com/collections/x" -> "shop.com"), or null if it isn't one. */
 function storeHost(input: string): string | null {
@@ -136,33 +135,23 @@ export default function BookDemo() {
 
     const storeUrl = form.storeUrl.trim().replace(/^https?:\/\//i, "").replace(/\/$/, "");
     const fullName = `${form.firstName.trim()} ${form.lastName.trim()}`.trim();
-    // What the store check found, for the lead sheet and the calendar ("" when unconfirmed).
+    // What the store check found, for the lead and the calendar ("" when unconfirmed).
     const confirmed = store.status === "found" ? store : null;
-    const shopifyNote = confirmed
-      ? ` Shopify store confirmed${confirmed.name ? `: ${confirmed.name}` : ""}${confirmed.myshopify ? ` (${confirmed.myshopify})` : ""}.`
+    const shopifyCheck = confirmed
+      ? `Shopify store confirmed${confirmed.name ? `: ${confirmed.name}` : ""}${confirmed.myshopify ? ` (${confirmed.myshopify})` : ""}`
       : store.status === "unknown"
-        ? " Could not confirm it is a Shopify store."
+        ? "Could not confirm it is a Shopify store"
         : "";
 
-    // Record the lead first (fire-and-forget), then hand off to the calendar.
-    try {
-      const body = new URLSearchParams({
-        name: fullName,
-        email: form.email.trim(),
-        company: storeUrl,
-        subject: "Demo request",
-        message: `Demo booking started by ${fullName} for ${storeUrl}.${shopifyNote}`,
-      });
-      void fetch(LEAD_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: body.toString(),
-        keepalive: true,
-      }).catch(() => undefined);
-      trackEvent("demo_booking_started", { form_name: "book_demo", company: storeUrl });
-    } catch {
-      /* never block the booking on analytics or the sheet */
-    }
+    // Record the lead first (fire-and-forget, keepalive so it survives the redirect), then hand off to the calendar.
+    void submitEnquiry(
+      "demo",
+      e.currentTarget as HTMLFormElement,
+      { name: fullName, email: form.email.trim() },
+      { store_url: storeUrl, shopify_check: shopifyCheck },
+      { keepalive: true },
+    ).catch(() => undefined);
+    trackEvent("demo_booking_started", { form_name: "book_demo", company: storeUrl });
 
     const calendarStore =
       confirmed?.myshopify && confirmed.myshopify !== storeUrl ? `${storeUrl} (${confirmed.myshopify})` : storeUrl;
@@ -215,6 +204,14 @@ export default function BookDemo() {
           </p>
 
           <form onSubmit={onSubmit} className={b.form} aria-label="Book a demo">
+            <input
+              type="text"
+              name={HONEYPOT_NAME}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+            />
             <div className={b.row}>
               <input type="text" name="firstName" value={form.firstName} onChange={onChange} required autoComplete="given-name" placeholder="First name *" aria-label="First name" className={b.input} />
               <input type="text" name="lastName" value={form.lastName} onChange={onChange} required autoComplete="family-name" placeholder="Last name *" aria-label="Last name" className={b.input} />
