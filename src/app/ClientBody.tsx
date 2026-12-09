@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { captureReferral } from "@/lib/referral";
 
 function startCtaShineLoop() {
   let running = true;
@@ -38,6 +39,9 @@ export default function ClientBody({
   useEffect(() => {
     return startCtaShineLoop();
   }, []);
+
+  // Partner links (aurevia.io/?ref=CODE): see lib/referral.ts
+  useEffect(() => captureReferral(), []);
 
   return (
     <div className="antialiased">

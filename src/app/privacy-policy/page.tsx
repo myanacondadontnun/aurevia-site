@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPageLayout
       title="Privacy Policy"
-      lastUpdated="6 December 2026"
+      lastUpdated="7 December 2026"
       intro="Aurevia Artificial Intelligence Ltd (“Aurevia”, “we”, “us”) builds an AI sales and support assistant for Shopify merchants. This policy explains what we collect, why, and the choices you have, whether you're a merchant using Aurevia or a shopper chatting with it on a merchant's storefront."
       relatedLinks={[
         { href: "/terms", label: "Terms & Conditions" },
@@ -90,9 +90,14 @@ export default function PrivacyPolicyPage() {
                   <strong>Apollo</strong> (Apollo.io): identifies the company a visit comes from, so our team can
                   follow up with businesses that showed interest.
                 </li>
+                <li>
+                  <strong>Partner referral</strong> (Aurevia): if you arrive through a partner&rsquo;s link, a cookie
+                  named <code>aurevia_ref</code> keeps that partner&rsquo;s code for 90 days, so the partner is
+                  credited if you install Aurevia. It holds only the code, nothing about you.
+                </li>
               </ul>
               <p>
-                If you choose Only essentials, none of these three load. Booking a demo takes you to Calendly,
+                If you choose Only essentials, none of these load. Booking a demo takes you to Calendly,
                 which sets its own cookies under its own policy.
               </p>
             </>
