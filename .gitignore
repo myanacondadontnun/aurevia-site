@@ -40,3 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 design-src/
+
+# written by scripts/fetch-blog.mjs before every build
+/src/lib/blog-content.json
+/public/blog-media/
+/public/blog-version.json

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BlogListing from "@/components/BlogListing";
+import { blogPosts, getFeatured, summarize } from "@/lib/blog-data";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/schema";
 import b from "@/components/blog/blog.module.css";
@@ -27,7 +28,7 @@ export default function BlogsPage() {
       <Navbar />
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Resources", path: "/resources" }, { name: "Blog", path: "/resources/blogs" }])} />
       <main id="main-content" className={b.main}>
-        <BlogListing />
+        <BlogListing posts={blogPosts.map(summarize)} featured={getFeatured().map((p) => p.slug)} />
       </main>
       <Footer />
     </div>

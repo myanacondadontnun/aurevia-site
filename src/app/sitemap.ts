@@ -6,7 +6,7 @@ import { helpArticles } from "@/lib/help-articles";
  * Sitemap for static export (Cloudflare Pages, etc.): regenerated on every `next build`.
  *
  * - Add new page URLs here in `staticRoutes` (same paths as in `src/app/…`, with trailing slash).
- * - New blog posts are picked up automatically from `src/lib/blog-data.ts` (add the post to `blogPosts`).
+ * - Blog posts come from the admin console and are picked up automatically (`src/lib/blog-data.ts`).
  */
 export const dynamic = "force-static";
 
@@ -92,7 +92,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const fromBlog: MetadataRoute.Sitemap = blogPosts.map((post) => ({
     url: `${siteUrl}/resources/blogs/${post.slug}/`,
-    lastModified: new Date(post.publishDate),
+    lastModified: new Date(post.updatedDate),
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));

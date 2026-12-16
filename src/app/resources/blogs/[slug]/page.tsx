@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BlogArticle from "@/components/BlogArticle";
-import { getAllSlugs, getBlogBySlug } from "@/lib/blog-data";
+import { getAllSlugs, getBlogBySlug, getRelatedPosts, summarize } from "@/lib/blog-data";
+import { blogImageSrc } from "@/lib/blog-types";
 import { getBlogPostJsonLd } from "@/lib/blog-schema";
 import b from "@/components/blog/blog.module.css";
 
@@ -32,15 +33,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `https://aurevia.io/resources/blogs/${post.slug}/`,
       type: "article",
       publishedTime: post.publishDate,
+      modifiedTime: post.updatedDate,
       siteName: "Aurevia.io",
       section: post.category,
       tags: post.tags,
       images: [
         {
-          url: "/opengraph-image.png",
-          width: 1200,
-          height: 630,
-          alt: post.seoTitle,
+          url: blogImageSrc(post.cover),
+          width: post.cover.width,
+          height: post.cover.height,
+          alt: post.cover.alt || post.seoTitle,
         },
       ],
     },
@@ -48,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title: post.seoTitle,
       description: post.metaDescription,
-      images: ["/opengraph-image.png"],
+      images: [blogImageSrc(post.cover)],
     },
     keywords: post.tags,
   };
@@ -71,11 +73,11 @@ export default async function BlogPostPage({ params }: Props) {
         <script
           key={index}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
         />
       ))}
       <main id="main-content" className={b.main}>
-        <BlogArticle post={post} />
+        <BlogArticle post={post} related={getRelatedPosts(slug).map(summarize)} />
       </main>
       <Footer />
     </div>

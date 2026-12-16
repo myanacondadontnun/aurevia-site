@@ -1,4 +1,4 @@
-import type { BlogPost } from "@/lib/blog-data";
+import { type BlogPost, blogImageSrc } from "@/lib/blog-types";
 
 const SITE_URL = "https://aurevia.io";
 
@@ -12,7 +12,8 @@ export function getBlogPostJsonLd(post: BlogPost) {
     description: post.metaDescription,
     url,
     datePublished: post.publishDate,
-    dateModified: post.publishDate,
+    dateModified: post.updatedDate,
+    image: `${SITE_URL}${blogImageSrc(post.cover)}`,
     author: {
       "@type": "Organization",
       name: "Aurevia.io",

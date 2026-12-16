@@ -1,58 +1,25 @@
 "use client";
 
 /**
- * /resources/blogs: a plain head, search and category pills, the newest post as a wide featured card, then the rest
- * as a grid of white cards (design.md cards and pills), and one closing call to action.
+ * /resources/blogs: a plain head, search and category pills, the Featured posts (the first as a wide card, the other
+ * two below it), then every other post newest first, and one closing call to action. Searching or choosing a category
+ * hides Featured and lists every match.
  */
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { SHOPIFY_APP_URL } from "@/lib/utils";
-import { blogPosts, getAllCategories, type BlogCategory, type BlogPost } from "@/lib/blog-data";
+import type { BlogSummary } from "@/lib/blog-types";
+import BlogCard, { BlogCardMeta, BlogCover } from "@/components/BlogCard";
 import b from "@/components/blog/blog.module.css";
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-
-function Meta({ post }: { post: BlogPost }) {
-  return (
-    <span className={b.meta}>
-      <span>{formatDate(post.publishDate)}</span>
-      <span className={b.metaItem}>
-        <Clock aria-hidden="true" />
-        {post.readingTime}
-      </span>
-      <span className={b.read}>
-        Read <ArrowRight aria-hidden="true" />
-      </span>
-    </span>
-  );
-}
-
-function BlogCard({ post }: { post: BlogPost }) {
-  return (
-    <Link href={`/resources/blogs/${post.slug}/`} className={b.card}>
-      <span className={b.tag}>{post.category}</span>
-      <h2 className={b.cardTitle}>{post.title}</h2>
-      <p className={b.cardText}>{post.metaDescription}</p>
-      <Meta post={post} />
-    </Link>
-  );
-}
-
-export default function BlogListing() {
+export default function BlogListing({ posts, featured }: { posts: BlogSummary[]; featured: string[] }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState<BlogCategory | "All">("All");
-  const categories = getAllCategories();
-
-  // Newest first.
-  const posts = useMemo(
-    () => [...blogPosts].sort((x, y) => new Date(y.publishDate).getTime() - new Date(x.publishDate).getTime()),
-    []
-  );
+  const [activeCategory, setActiveCategory] = useState("All");
+  const categories = [...new Set(posts.map((p) => p.category))];
 
   const filteredPosts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -68,10 +35,9 @@ export default function BlogListing() {
     });
   }, [posts, searchQuery, activeCategory]);
 
-  // The newest post leads, as a wide card, only on the unfiltered list.
   const browsing = activeCategory === "All" && !searchQuery.trim();
-  const featured = browsing ? filteredPosts[0] : undefined;
-  const rest = featured ? filteredPosts.slice(1) : filteredPosts;
+  const [lead, ...side] = browsing ? featured.flatMap((slug) => posts.find((p) => p.slug === slug) ?? []) : [];
+  const rest = browsing ? filteredPosts.filter((p) => !featured.includes(p.slug)) : filteredPosts;
 
   return (
     <div className="container mx-auto max-w-6xl px-4 sm:px-6">
@@ -91,7 +57,7 @@ export default function BlogListing() {
           />
         </label>
         <div className={b.pills} role="group" aria-label="Filter by category">
-          {(["All", ...categories] as (BlogCategory | "All")[]).map((cat) => (
+          {["All", ...categories].map((cat) => (
             <button
               key={cat}
               type="button"
@@ -105,31 +71,47 @@ export default function BlogListing() {
         </div>
       </div>
 
-      {featured ? (
-        <Link href={`/resources/blogs/${featured.slug}/`} className={b.featured}>
-          <div>
-            <span className={b.tag}>{featured.category}</span>
-            <h2 className={b.featuredTitle} style={{ marginTop: 16 }}>{featured.title}</h2>
-          </div>
-          <div className={b.featuredSide}>
-            <p>{featured.metaDescription}</p>
-            <Meta post={featured} />
-          </div>
-        </Link>
-      ) : null}
+      {lead && (
+        <section className={b.group} aria-labelledby="featured-heading">
+          <h2 id="featured-heading" className={b.h2}>Featured</h2>
+          <Link href={`/resources/blogs/${lead.slug}/`} className={b.featured}>
+            <span className={b.featuredCover}>
+              <BlogCover post={lead} eager />
+            </span>
+            <span className={b.featuredBody}>
+              <span className={b.tag}>{lead.category}</span>
+              <h3 className={b.featuredTitle}>{lead.title}</h3>
+              <span className={b.featuredText}>{lead.metaDescription}</span>
+              <BlogCardMeta post={lead} />
+            </span>
+          </Link>
+          {side.length > 0 && (
+            <div className={b.pair}>
+              {side.map((post) => (
+                <BlogCard key={post.slug} post={post} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
-      {rest.length > 0 ? (
-        <div className={b.grid}>
-          {rest.map((post) => (
-            <BlogCard key={post.slug} post={post} />
-          ))}
-        </div>
-      ) : !featured ? (
-        <p className={b.empty} role="status">
-          <b>No articles found</b>
-          Try another search or category.
-        </p>
-      ) : null}
+      {(rest.length > 0 || !browsing) && (
+        <section className={b.group} aria-labelledby="all-heading">
+          <h2 id="all-heading" className={b.h2}>{browsing ? "All blogs" : activeCategory === "All" ? "Results" : activeCategory}</h2>
+          {rest.length > 0 ? (
+            <div className={b.grid}>
+              {rest.map((post) => (
+                <BlogCard key={post.slug} post={post} />
+              ))}
+            </div>
+          ) : (
+            <p className={b.empty} role="status">
+              <b>No articles found</b>
+              Try another search or category.
+            </p>
+          )}
+        </section>
+      )}
 
       <div className={b.cta}>
         <div>
