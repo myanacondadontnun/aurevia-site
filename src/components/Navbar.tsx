@@ -36,6 +36,12 @@ const solutionsByIndustry = [
   { label: "Home & garden", href: "/solutions/home-garden", img: "/images/home-garden.webp", desc: "Size, space and style in one answer." },
 ];
 
+// Log in: two doors, one for stores and one for referral partners.
+const loginLinks = [
+  { title: "As merchant", desc: "Your store's Aurevia dashboard.", href: "https://app.aurevia.io" },
+  { title: "As partner", desc: "Referrals, earnings and payouts.", href: "https://partners.aurevia.io" },
+];
+
 // Platform: what the agent does, one plain line each (the mobile menu lists the same rows).
 const platformPillars: {
   title: string;
@@ -85,7 +91,7 @@ export default function Navbar() {
   const showHomeCtaSwarm = isHomePath(pathname);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<"platform" | "channels" | "solutions" | "resources" | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<"platform" | "channels" | "solutions" | "resources" | "login" | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<"platform" | "channels" | "solutions" | "resources" | null>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The grey capsule that glides under the hovered link.
@@ -100,7 +106,7 @@ export default function Navbar() {
   const scrollYRef = useRef(0);
   const wasMenuOpenRef = useRef(false);
 
-  const handleDropdownEnter = (name: "platform" | "channels" | "solutions" | "resources") => {
+  const handleDropdownEnter = (name: "platform" | "channels" | "solutions" | "resources" | "login") => {
     if (closeTimeoutRef.current) {
       clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
@@ -478,9 +484,33 @@ export default function Navbar() {
 
           {/* Desktop CTA + Mobile Menu */}
           <div className="flex items-center gap-2">
-            <a href="https://app.aurevia.io" className={`hidden lg:inline-flex nav-login`}>
-              Log in
-            </a>
+            {/* Log in: merchants go to the app, partners to the partner portal. */}
+            <div
+              className="relative hidden lg:block"
+              onMouseEnter={() => handleDropdownEnter("login")}
+              onMouseLeave={handleDropdownLeave}
+            >
+              <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={openDropdown === "login"}
+                onClick={() => handleDropdownEnter("login")}
+                className="nav-login"
+              >
+                Log in
+                <ChevronDown aria-hidden="true" />
+              </button>
+              <div hidden={openDropdown !== "login"} className="absolute right-0 top-full pt-3" role="menu" aria-label="Log in menu">
+                <div className="nav-panel nav-menu nav-login-menu">
+                  {loginLinks.map(({ title, desc, href }) => (
+                    <a key={href} href={href} role="menuitem" className="nav-item nav-plain">
+                      <span className="nav-item-title">{title}</span>
+                      <span className="nav-item-desc">{desc}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
             <span className={`hidden lg:block nav-divider`} aria-hidden="true" />
             {showHomeCtaSwarm ? (
               <Button
@@ -684,14 +714,17 @@ export default function Navbar() {
                     {item.label}
                 </Link>
               ))}
-              <a
-                href="https://app.aurevia.io"
-                onClick={closeMobileMenu}
-                role="menuitem"
-                className="block w-full text-left px-3 py-2.5 text-foreground hover:text-[#00665A] hover:bg-[rgb(0_127_104/0.08)] transition-all duration-200 rounded-lg text-sm font-medium"
-              >
-                Log in
-              </a>
+              {loginLinks.map(({ title, href }) => (
+                <a
+                  key={href}
+                  href={href}
+                  onClick={closeMobileMenu}
+                  role="menuitem"
+                  className="block w-full text-left px-3 py-2.5 text-foreground hover:text-[#00665A] hover:bg-[rgb(0_127_104/0.08)] transition-all duration-200 rounded-lg text-sm font-medium"
+                >
+                  Log in {title.toLowerCase()}
+                </a>
+              ))}
             </div>
           </div>
         )}

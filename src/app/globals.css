@@ -3001,7 +3001,9 @@
 
 /* No display here: the markup's hidden / lg:inline-flex decides it. */
 .nav-login {
+  display: inline-flex;
   align-items: center;
+  gap: 4px;
   height: 38px;
   padding: 0 14px;
   border-radius: 999px;
@@ -3012,6 +3014,9 @@
   transition: background-color 200ms ease;
 }
 .nav-login:hover { background: rgba(16, 40, 34, 0.06); }
+.nav-login svg { width: 14px; height: 14px; color: #6b7672;transition: transform 200ms ease; }
+.nav-login[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav-login-menu { display: grid; gap: 2px; width: 260px; transform-origin: top right; }
 
 .nav-divider { width: 1px; height: 20px; margin: 0 4px; background: rgba(16, 40, 34, 0.12); }
 
@@ -3236,7 +3241,7 @@
 .nav-mobile-menu { animation: nav-panel-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-indicator, .nav-link svg, .nav-cta svg, .nav-login { transition: none; }
+  .nav-indicator, .nav-link svg, .nav-cta svg, .nav-login, .nav-login svg { transition: none; }
   .nav-panel, .nav-mobile-menu { animation: none; }
   .nav-item, .nav-item-title, .nav-feature, .nav-more svg, .nav-promo, .nav-promo-cta, .nav-promo-cta svg { transition: none; }
 }
